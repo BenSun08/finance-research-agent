@@ -2,8 +2,8 @@
 
 This document owns operational procedures for the current research profile.
 Target simulated-account operations will be added only as they are implemented;
-see [tasks](tasks.md). Use [quickstart](quickstart.md#product-a-stdio-server) for
-installation and process configuration and [contracts](contracts.md) for behavior.
+see [tasks](../project/tasks.md). Use [quickstart](quickstart.md#product-a-stdio-server) for
+installation and process configuration and [contracts](../design/contracts.md) for behavior.
 
 Schedule activation remains PAUSED. Packaging and offline checks do not install
 or enable a desktop plugin, activate a task, establish Work connectivity, or
@@ -25,8 +25,8 @@ Do not stage, commit or submit review comments during a read-only request.
    `git fetch origin main` and create a topic branch from `origin/main`. Resume
    an existing task branch and PR when present. Check `.github/workflows/` and
    any deployment integrations before pushing and again before merging.
-3. **Implement.** Use the [ownership map](constitution.md#one-authority-per-document-category)
-   and [test selection](../tests/AGENTS.md). Demonstrate the relevant failure,
+3. **Implement.** Use the [ownership map](../project/constitution.md#one-authority-per-document-category)
+   and [test selection](../../tests/AGENTS.md). Demonstrate the relevant failure,
    implement the smallest maintainable fix and run focused checks. Update
    canonical references and task evidence in place. Record a blocker, its scope
    and the next independent action when work cannot finish.
@@ -42,7 +42,7 @@ Do not stage, commit or submit review comments during a read-only request.
    descriptive message. Confirm `git show --stat HEAD` and the pending branch range. Push the topic
    branch to the established remote with `git push --set-upstream origin HEAD`.
    Use the GitHub connector or authenticated `gh` to find the PR by head and
-   base, then create or update it using the [PR template](../.github/pull_request_template.md).
+   base, then create or update it using the [PR template](../../.github/pull_request_template.md).
    Include the observed results, remaining limits and recovery path.
 6. **Follow through.** Check the PR head, diff, mergeability, reviews and
    [CI matrix](#ci-release-gates). Inspect failing steps, reproduce locally and
@@ -54,7 +54,7 @@ Do not stage, commit or submit review comments during a read-only request.
 
 If the remote is unavailable, retain the verified local commit and report the
 precise failed step. If a push is rejected, inspect the remote branch and integrate
-compatible changes without overwriting others. Use [change control](constitution.md#change-control)
+compatible changes without overwriting others. Use [change control](../project/constitution.md#change-control)
 for consequential actions. Keep [release evidence](#exact-head-github-evidence)
 separate from local tests and a PR's merge checks.
 
@@ -62,12 +62,12 @@ separate from local tests and a PR's merge checks.
 
 Status: PAUSED. This retained prompt applies only to the existing research skill.
 
-> Invoke the [premarket-research skill](../skills/premarket-research/SKILL.md)
+> Invoke the [premarket-research skill](../../skills/premarket-research/SKILL.md)
 > for the requested Product A run. Preserve frozen evidence and deterministic truth.
 > Report stored publication, reduced, or blocked outcomes with limitations.
 > Require human review; no execution is authorized.
 
-The [canonical workflow](../skills/premarket-research/references/workflow-contract.yaml)
+The [canonical workflow](../../skills/premarket-research/references/workflow-contract.yaml)
 owns operation order and branches. A saved prompt must not duplicate that sequence
 or let evidence select new operations/resources. An installed-host initialize,
 discovery and supervised synthetic-workflow smoke is required before separately
@@ -80,7 +80,7 @@ packet with original identity, cutoff, evidence and component versions, without
 provider refresh. A new revision is distinct from recovery. Report missing or
 corrupt artifacts and version drift; do not choose older output as silent fallback.
 Operational failures retain stable reasons and affected capabilities. Follow
-[the preparation contract](contracts.md#preparation-persistence-and-recovery)
+[the preparation contract](../design/contracts.md#preparation-persistence-and-recovery)
 for missed windows, deadlines, lease ownership and atomic publication.
 
 ## Interpreting readiness
@@ -241,8 +241,8 @@ trade.
 ## Existing research evaluation contract
 
 The exact scenario/failure catalogs are in
-[scenarios](../src/finance_research_agent/evaluation/scenarios.py) and the
-[harness](../src/finance_research_agent/evaluation/harness.py): 25 scenarios,
+[scenarios](../../src/finance_research_agent/evaluation/scenarios.py) and the
+[harness](../../src/finance_research_agent/evaluation/harness.py): 25 scenarios,
 16 fault injections and 14 failure-matrix rows. Distinguish source-independent
 domain assertions from current-source operational outcomes. UNKNOWN regime must
 carry unavailable capability and missing-component disclosure, not a usable
@@ -280,8 +280,8 @@ Citation review selects at most five material claims, covering claim kinds and
 authority tiers where feasible with SHA-256 tie-breaks. Material claims cannot
 have an empty sample. Missing reviews are PENDING; material PARTIAL/UNSUPPORTED
 fails evidence until a qualifying correction. Old boolean reviews remain readable
-but incomplete. See [citation sampling](../src/finance_research_agent/evaluation/citation_sampling.py)
-and [scorecard](../src/finance_research_agent/evaluation/shadow_scorecard.py) for
+but incomplete. See [citation sampling](../../src/finance_research_agent/evaluation/citation_sampling.py)
+and [scorecard](../../src/finance_research_agent/evaluation/shadow_scorecard.py) for
 exact validated rubrics and formulas.
 
 All required gates are conjunctive: FAIL dominates PENDING, then PASS. Keep
@@ -295,4 +295,4 @@ are process evidence, not runtime-inferred facts.
 Aggregate existing plan observations, MFE/MAE, expiry/block reasons, setup/regime
 distribution and no-draft days without relabeling them as fills or realized returns.
 The future simulated-portfolio scorecard must use a distinct version and its
-approved ledger/baseline semantics; see [RQ-04](research.md#rq-04-evaluation-policy).
+approved ledger/baseline semantics; see [RQ-04](../design/research.md#rq-04-evaluation-policy).

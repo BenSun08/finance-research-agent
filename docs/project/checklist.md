@@ -17,7 +17,7 @@ seven readiness items open.
 - [x] Required evidence and scoped failure behavior are specified without assuming sources exist.
 - [x] Human cycle/policy control and per-order simulated authorization are consistent.
 - [x] Local durability, recovery and historical artifact preservation are required.
-- [x] [Folio browser scope](spec.md#fr-08-dashboard-and-controls) separates local controls and read-only replay from manual Work launch.
+- [x] [Folio browser scope](../design/spec.md#fr-08-dashboard-and-controls) separates local controls and read-only replay from manual Work launch.
 - [x] Exact replay, new model experiments and forward results have distinct meanings.
 - [x] Memory has as-of visibility and cannot autonomously change policy.
 - [x] Incremental cost ceiling and unobservable shared usage are explicit.
@@ -50,11 +50,11 @@ The planning pass supplies concrete answers for review without changing the
 | RQ-03 | Event schedule, state tables, numeric/accounting profile and S fixtures | Review of proposed choices, calendar/event coverage, approved risk inputs and executable fixtures |
 | RQ-04 | Separate evaluation contract, benchmark selector/allocation, metric availability and E fixtures | Reviewed versions and executable replay/recovery fixtures |
 | RQ-05 | Incremental inventory and bounded synthetic workload design | Complete quotes, account visibility, measured workload and stop controls |
-| Versioned contracts | `trading.v1` record/operation design, atomic persistence, compatibility and [Folio transport](contracts.md#folio-web-transport) | Strict schema/consumer fixtures, session and recovery tests, and contract review before activation |
+| Versioned contracts | `trading.v1` record/operation design, atomic persistence, compatibility and [Folio transport](../design/contracts.md#folio-web-transport) | Strict schema/consumer fixtures, session and recovery tests, and contract review before activation |
 | First slice | Proposed module/file scope and required failure cases | Feasibility exits and explicit bounded implementation approval |
 
-See the [remaining gate evidence](research.md#remaining-gate-evidence) for closure
-criteria and [bounded delivery](plan.md#project-structure-and-bounded-delivery)
+See the [remaining gate evidence](../design/research.md#remaining-gate-evidence) for closure
+criteria and [bounded delivery](../design/plan.md#project-structure-and-bounded-delivery)
 for dependencies. No new material product clarification is required by this
 planning revision. Required policy values and observed external capabilities
 remain explicit inputs/gates; they are not guessed to make the checklist pass.

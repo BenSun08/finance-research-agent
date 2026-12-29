@@ -1,10 +1,10 @@
 # Quickstart
 
 This guide runs the existing research build, version `0.5.0.dev0`, on Python
-3.12 or newer. The [Folio web stack](plan.md#folio-client-stack) is a design
+3.12 or newer. The [Folio web stack](../design/plan.md#folio-client-stack) is a design
 decision. There is no dashboard command, web server or paper account to start
 in this build. The commands below need neither Node.js nor desktop tooling.
-Work integration still requires [RQ-01](research.md#rq-01-work-integration).
+Work integration still requires [RQ-01](../design/research.md#rq-01-work-integration).
 
 ## Install the current build
 
@@ -18,7 +18,7 @@ python3 -m scripts.dev setup
 python3 -m scripts.dev check
 ```
 
-The [development entry point](../scripts/dev.py) creates or reuses `.venv`, ensures
+The [development entry point](../../scripts/dev.py) creates or reuses `.venv`, ensures
 pip is available for the fresh-wheel test, installs the hash-locked requirements
 and installs this checkout in editable mode without a second dependency resolution.
 Setup may download packages. Rerun it after a dependency change. The other commands
@@ -27,10 +27,11 @@ For direct use of installed commands, run `source .venv/bin/activate`.
 
 ## Find the relevant section
 
-Use a canonical document name without the extension. The first command lists
-heading anchors. The next two print just the matching section or task with dependencies.
+List the document paths, then use a short name without its directory or extension
+to list headings. The last two commands print one section or one task with dependencies.
 
 ```bash
+python3 -m scripts.dev read
 python3 -m scripts.dev read contracts
 python3 -m scripts.dev read contracts target-numerical-and-ledger-contract
 python3 -m scripts.dev read tasks T005
@@ -51,13 +52,13 @@ base before delivery. Missing history fails visibly. The helper never runs
 Git fetch, stages files, commits or publishes. The secret scanner checks tracked paths, so stage
 intended new files before final verification.
 
-Tests and checks use a disposable private copy of the [synthetic policies](../config/examples/watchlist.yaml),
+Tests and checks use a disposable private copy of the [synthetic policies](../../config/examples/watchlist.yaml),
 an empty private dotenv, empty provider settings and the Python network guard.
 A failure returns a nonzero status. Fix the cause, rerun the relevant command,
 then verify again. If MCP initialization times out, isolate the stdio tests in
 `tests/adapters/test_mcp_bootstrap_integration.py` and check local subprocess
 and pipe support. Rerun in a permitted environment with the offline guard intact.
-See [test selection](../tests/AGENTS.md) and
+See [test selection](../../tests/AGENTS.md) and
 [delivery](operations.md#development-and-delivery) for the rest of the workflow.
 
 ## Folio synthetic ledger
@@ -70,13 +71,13 @@ python3 -m scripts.dev test tests/folio/test_statement.py
 python3 -m scripts.dev test tests/folio
 ```
 
-The [statement test](../tests/folio/test_statement.py) reopens the database,
+The [statement test](../../tests/folio/test_statement.py) reopens the database,
 recomputes every receipt from stored inputs and compares each balance with a
 hand-calculated example. It prints six CSV rows after the checks pass. Each
 `difference` must be `0.00`. The first settlement carries Friday's bid and its
 original timestamp. The new Tuesday quote then triggers the protective exit.
-See the [verified checkpoints](tasks.md#synthetic-ledger-scope) and
-[simulation rules](contracts.md#folio-synthetic-profile). No service, Work
+See the [verified checkpoints](../project/tasks.md#synthetic-ledger-scope) and
+[simulation rules](../design/contracts.md#folio-synthetic-profile). No service, Work
 connection, API key, live quote or persistent user account is involved.
 
 ## Diagnostic CLI
@@ -98,10 +99,10 @@ entrypoint; the CLI module is not a `python -m` executable.
 
 ## Product A stdio server
 
-Canonical host instructions are indexed in [Project Skills](../skills/README.md).
-See [current contracts](contracts.md#current-implementation-profile) and
+Canonical host instructions are indexed in [Project Skills](../../skills/README.md).
+See [current contracts](../design/contracts.md#current-implementation-profile) and
 [operations and recovery](operations.md).
-The premarket [workflow contract](../skills/premarket-research/references/workflow-contract.yaml)
+The premarket [workflow contract](../../skills/premarket-research/references/workflow-contract.yaml)
 owns orchestration order and handoffs. Packaging does not enable a schedule or
 install a plugin into a desktop host.
 
@@ -136,13 +137,13 @@ missing event verification blocks actionable plans. Human review gates remain.
 
 ## First host use
 
-Use the canonical [skill index](../skills/README.md) and its declared resources.
+Use the canonical [skill index](../../skills/README.md) and its declared resources.
 The current premarket skill is a research workflow with frozen evidence and
 local validation. Preserve its existing behavior until the new Work interface
 is designed and verified. Do not infer host installation from packaging tests.
 
 For local diagnostics, recovery, opt-in live checks and release receipts, use
-[operations](operations.md). For exact API examples use [contracts](contracts.md).
+[operations](operations.md). For exact API examples use [contracts](../design/contracts.md).
 
 ## Planning validation and future slice acceptance
 
@@ -159,7 +160,7 @@ git diff --check
 Use the offline guard from the full-check instructions above when running pytest.
 These checks must preserve the current skill/operation/schema inventory and all
 canonical links. They do not execute the proposed simulator. Numerical oracles
-S01–S13 and E01–E06 are in [contracts](contracts.md#target-contract-fixtures);
+S01–S13 and E01–E06 are in [contracts](../design/contracts.md#target-contract-fixtures);
 T03–T05 turn them into reviewed executable fixtures before closing readiness.
 
 Once the bounded feasibility work and first slice are separately approved, use

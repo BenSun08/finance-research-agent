@@ -14,13 +14,28 @@ ROOT = Path(__file__).resolve().parents[1]
 VENV = ROOT / ".venv"
 BIN = VENV / "bin"
 PYTHON = str(BIN / "python")
+DOCUMENTS = {
+    name: Path("docs") / group / f"{name}.md"
+    for group, names in (
+        ("project", ("constitution", "tasks", "checklist")),
+        ("design", ("spec", "plan", "research", "data-model", "contracts")),
+        ("guides", ("quickstart", "operations")),
+    )
+    for name in names
+}
 
 
-def read_section(document: str, section: str | None) -> None:
-    """Select a heading (as linked in the docs) or a single execution task."""
-    path = ROOT / "docs" / f"{document}.md"
-    if not re.fullmatch("[a-z-]+", document) or path.is_symlink() or not path.is_file():
-        raise ValueError("Use a document name from docs/ without the .md extension")
+def read_section(document: str | None, section: str | None) -> None:
+    """List canonical paths or select a heading or a single execution task."""
+    if document is None:
+        for name, relative in DOCUMENTS.items():
+            print(name, relative.as_posix())
+        return
+    if document not in DOCUMENTS:
+        raise ValueError("Use 'python3 -m scripts.dev read' to list document names")
+    path = ROOT / DOCUMENTS[document]
+    if not path.is_file() or path.resolve() != path:
+        raise ValueError(f"Missing or redirected document {DOCUMENTS[document]}")
     lines = path.read_text(encoding="utf-8").splitlines()
     if document == "tasks" and section and re.fullmatch(r"T\d{3}", section):
         for line in lines:
@@ -172,8 +187,8 @@ def run_checks(action: str, selectors: list[str], base: str | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    read = commands.add_parser("read", help="list anchors or print one section or Tnnn task")
-    read.add_argument("document")
+    read = commands.add_parser("read", help="list documents, headings or a section or Tnnn task")
+    read.add_argument("document", nargs="?")
     read.add_argument("section", nargs="?")
     commands.add_parser("setup", help="install locked dependencies and editable project in .venv")
     test = commands.add_parser("test", help="run offline pytest, optionally with test paths or IDs")

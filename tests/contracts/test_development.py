@@ -21,6 +21,34 @@ def run_dev(*args: str, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
     )
 
 
+def test_read_lists_each_document_once_and_keeps_short_names() -> None:
+    result = run_dev("read")
+    assert result.returncode == 0, result.stderr
+    entries = [line.split() for line in result.stdout.splitlines()]
+    assert len(entries) == 10
+    for name, path in entries:
+        assert Path(path).stem == name
+        headings = run_dev("read", name)
+        assert headings.returncode == 0 and "  # " in headings.stdout
+    assert {path for _, path in entries} == {
+        str(path.relative_to(ROOT)) for path in (ROOT / "docs").rglob("*.md")
+    }
+    assert ["tasks", "docs/project/tasks.md"] in entries
+    assert ["contracts", "docs/design/contracts.md"] in entries
+    assert ["operations", "docs/guides/operations.md"] in entries
+
+
+def test_read_rejects_a_redirected_document_group(tmp_path: Path, monkeypatch) -> None:
+    from scripts import dev
+
+    monkeypatch.setattr(dev, "ROOT", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/project").symlink_to(tmp_path, target_is_directory=True)
+    (tmp_path / "tasks.md").write_text("# Unexpected\n")
+    with pytest.raises(ValueError):
+        dev.read_section("tasks", None)
+
+
 def test_read_one_contract_or_task_without_loading_the_whole_manual() -> None:
     result = run_dev("read", "contracts", "target-numerical-and-ledger-contract")
     assert result.returncode == 0, result.stderr

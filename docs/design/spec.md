@@ -1,8 +1,8 @@
 # Trading Agent Specification
 
 Status: product design approved on 2026-10-14; implementation pending the gates
-in [tasks](tasks.md). This is the sole current product specification. Governance
-is in the [constitution](constitution.md); precise existing implementation
+in [tasks](../project/tasks.md). This is the sole current product specification. Governance
+is in the [constitution](../project/constitution.md); precise existing implementation
 contracts are retained in [contracts](contracts.md).
 
 ## Product outcome
@@ -57,7 +57,7 @@ uses Alpaca market data and a local exchange calendar. Missing event/macro sourc
 capabilities remain explicit and currently block actionable research plans.
 
 The six-role research team, production Work integration, dashboard and portfolio
-decision loop remain target capabilities. A separate [synthetic Folio proof](tasks.md#synthetic-ledger-scope)
+decision loop remain target capabilities. A separate [synthetic Folio proof](../project/tasks.md#synthetic-ledger-scope)
 exercises local fills, positions, settlement and replay. Existing research states
 and outputs retain their meanings during migration.
 

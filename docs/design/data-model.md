@@ -3,7 +3,7 @@
 This document owns entity relationships and lifecycle meaning. Field-level
 implemented types remain in Python and generated schemas; interface invariants
 are in [contracts](contracts.md). Target names below are conceptual, not claims
-that classes or endpoints already exist. Status is tracked in [tasks](tasks.md).
+that classes or endpoints already exist. Status is tracked in [tasks](../project/tasks.md).
 
 ## Shared value rules
 
@@ -23,16 +23,16 @@ explicit corporate-action handling.
 
 | Existing entity or family | Meaning | Implementation reference |
 | --- | --- | --- |
-| ConfigurationSnapshot and policies | Complete frozen values/versions/hashes of validated configuration | [models](../src/finance_research_agent/domain/models.py), [policies](../src/finance_research_agent/domain/policies.py) |
-| RunContextSeed and RunContext | Application-supplied immutable seed and repository-assigned date/revision identity, cutoff binding and component versions | [models](../src/finance_research_agent/domain/models.py), [run service](../src/finance_research_agent/application/run_service.py) |
-| Evidence, source health and capabilities | Provenance, availability, quality and scoped failures | [models](../src/finance_research_agent/domain/models.py), [quality](../src/finance_research_agent/domain/quality.py) |
-| MarketSnapshot and MetricResult | Normalized market data and deterministic calculations with units/windows/evidence | [models](../src/finance_research_agent/domain/models.py), [metrics](../src/finance_research_agent/domain/metrics.py) |
-| ResearchPacket | Immutable synthesis input, including gates, exclusions, conflicts and limitations | [packets](../src/finance_research_agent/domain/packets.py) |
-| ResearchBriefDraft and validation | Untrusted structured narrative submitted against the stored packet | [validation](../src/finance_research_agent/domain/validation.py) |
-| TradePlanDraft and PositionSizing | Conditional research plan and analytical sizing; no order, fill or holdings claim | [plans](../src/finance_research_agent/domain/plans.py), [sizing](../src/finance_research_agent/domain/sizing.py) |
-| PlanObservation | Completed-bar observations, ambiguity and post-observation MFE/MAE; not execution/PnL | [observations](../src/finance_research_agent/domain/observations.py) |
-| Published bundle, receipt and telemetry | Immutable output, original publication time and bounded measured run facts | [publication](../src/finance_research_agent/application/publication_service.py), [telemetry](../src/finance_research_agent/application/performance_telemetry.py) |
-| Evaluation evidence, feedback and readiness | Loader-verified receipts, operator observations, citation reviews and separate readiness statuses | [evaluation models](../src/finance_research_agent/evaluation/models.py) |
+| ConfigurationSnapshot and policies | Complete frozen values/versions/hashes of validated configuration | [models](../../src/finance_research_agent/domain/models.py), [policies](../../src/finance_research_agent/domain/policies.py) |
+| RunContextSeed and RunContext | Application-supplied immutable seed and repository-assigned date/revision identity, cutoff binding and component versions | [models](../../src/finance_research_agent/domain/models.py), [run service](../../src/finance_research_agent/application/run_service.py) |
+| Evidence, source health and capabilities | Provenance, availability, quality and scoped failures | [models](../../src/finance_research_agent/domain/models.py), [quality](../../src/finance_research_agent/domain/quality.py) |
+| MarketSnapshot and MetricResult | Normalized market data and deterministic calculations with units/windows/evidence | [models](../../src/finance_research_agent/domain/models.py), [metrics](../../src/finance_research_agent/domain/metrics.py) |
+| ResearchPacket | Immutable synthesis input, including gates, exclusions, conflicts and limitations | [packets](../../src/finance_research_agent/domain/packets.py) |
+| ResearchBriefDraft and validation | Untrusted structured narrative submitted against the stored packet | [validation](../../src/finance_research_agent/domain/validation.py) |
+| TradePlanDraft and PositionSizing | Conditional research plan and analytical sizing; no order, fill or holdings claim | [plans](../../src/finance_research_agent/domain/plans.py), [sizing](../../src/finance_research_agent/domain/sizing.py) |
+| PlanObservation | Completed-bar observations, ambiguity and post-observation MFE/MAE; not execution/PnL | [observations](../../src/finance_research_agent/domain/observations.py) |
+| Published bundle, receipt and telemetry | Immutable output, original publication time and bounded measured run facts | [publication](../../src/finance_research_agent/application/publication_service.py), [telemetry](../../src/finance_research_agent/application/performance_telemetry.py) |
+| Evaluation evidence, feedback and readiness | Loader-verified receipts, operator observations, citation reviews and separate readiness statuses | [evaluation models](../../src/finance_research_agent/evaluation/models.py) |
 
 The historical `domain.market.MarketSnapshot` alias means `RegimeMarketSnapshot`;
 it remains distinct from the canonical Product A `domain.models.MarketSnapshot`.

@@ -198,7 +198,7 @@ def test_skill_local_executable_script_is_rejected(tmp_path):
 
 def test_missing_internal_documentation_anchor_is_rejected(tmp_path):
     copy_docs_root(tmp_path)
-    path = tmp_path / "docs/operations.md"
+    path = tmp_path / "docs/guides/operations.md"
     path.write_text(path.read_text().replace("#product-a-stdio-server", "#missing-heading"))
     assert validate_documentation(tmp_path)
 
@@ -225,10 +225,10 @@ def test_static_checker_failure_branches(tmp_path, mutation):
     "target, old, new",
     [
         ("skills/README.md", "# Project Skills", "Unapproved workflow prose"),
-        ("docs/contracts.md", "Python typed domain", "Missing authority"),
-        ("docs/contracts.md", "does not rewrite history", "rewrites history"),
-        ("docs/operations.md", "PAUSED", "ACTIVE"),
-        ("docs/operations.md", "no execution", "get_system_status"),
+        ("docs/design/contracts.md", "Python typed domain", "Missing authority"),
+        ("docs/design/contracts.md", "does not rewrite history", "rewrites history"),
+        ("docs/guides/operations.md", "PAUSED", "ACTIVE"),
+        ("docs/guides/operations.md", "no execution", "get_system_status"),
     ],
 )
 def test_documentation_contract_drift_branches(tmp_path, target, old, new):

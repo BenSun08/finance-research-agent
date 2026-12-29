@@ -358,9 +358,9 @@ the implementation. Hand-calculation checks do not close these evidence gates.
 
 ## Folio synthetic profile
 
-`folio-synthetic-v1` is internal to the [offline proof](quickstart.md#folio-synthetic-ledger).
+`folio-synthetic-v1` is internal to the [offline proof](../guides/quickstart.md#folio-synthetic-ledger).
 It models one synthetic common stock and one long-only USD cash book. The
-[typed inputs](../src/finance_research_agent/folio/models.py) supply confirmed
+[typed inputs](../../src/finance_research_agent/folio/models.py) supply confirmed
 instructions, an explicit fee per fill, slippage in basis points, absolute USD
 exposure and stop-risk caps, quote age and two frozen calendars. These fixture
 values confer no human or service authority. Daily opening rules, corporate
@@ -387,7 +387,7 @@ actions, provider feeds and public `trading.v1` commands remain outside this pro
   once. `Settle.through_sequence` must match the last applied quote. The fixture
   supplies this expected sequence independently. Real feed completeness is
   unverified.
-- [Journal](../src/finance_research_agent/folio/journal.py) retries match the
+- [Journal](../../src/finance_research_agent/folio/journal.py) retries match the
   original canonical command before checking its old expected version. Reusing
   an ID with changed content raises `IDEMPOTENCY_CONFLICT`. Valid requests
   rejected by the simulator retain their receipt without advancing the balance
@@ -409,9 +409,9 @@ they are not global limits on the approved trading-agent target.
 2. Python typed domain models, policies, calculations and validators own numbers,
    states, units and deterministic gates.
 3. Generated JSON Schemas derive serialized contracts from those models.
-4. [workflow-contract.yaml](../skills/premarket-research/references/workflow-contract.yaml)
+4. [workflow-contract.yaml](../../skills/premarket-research/references/workflow-contract.yaml)
    owns the current premarket order, handoffs, bounded repair and outcomes.
-5. Each [SKILL.md](../skills/README.md) owns its bounded trigger, operations,
+5. Each [SKILL.md](../../skills/README.md) owns its bounded trigger, operations,
    resource loading and failure/output obligations.
 6. Canonical synthesis prompt instructions shape a draft from frozen inputs.
 7. Canonical report template owns deterministic Markdown presentation.
@@ -426,7 +426,7 @@ a historical run.
 
 ### Current operation and source boundary
 
-[operations.py](../src/finance_research_agent/application/operations.py) defines
+[operations.py](../../src/finance_research_agent/application/operations.py) defines
 eleven typed current operations. The three canonical skills have one adjacent
 premarket manifest; there is no global registry, general workflow engine or
 skill-local financial/provider script. These counts remain enforced for the
@@ -450,7 +450,7 @@ not merely source paths/hashes. Missing capital or risk limits remain unavailabl
 
 The existing indicator formulas, precision/context behavior, unavailable reasons,
 evidence IDs and public imports are compatibility requirements. Exact formulas
-are in [indicators](../src/finance_research_agent/domain/indicators.py): SMA,
+are in [indicators](../../src/finance_research_agent/domain/indicators.py): SMA,
 SMA slope, relative return, ATR percentage, realized volatility, percentile
 rank/distributions and equal-weight basket return. Do not redefine these in
 prompts, UI calculations or a new host adapter.
@@ -471,7 +471,7 @@ roles from the supplied health rows. Omitted roles yield `SOURCE_NOT_CONFIGURED`
 and dependent unavailable capabilities, not invented success. Market/calendar
 failure can be global; symbol-local failure stays scoped. Current missing macro
 and official verification block dependent planning/sizing capabilities according
-to [quality](../src/finance_research_agent/domain/quality.py).
+to [quality](../../src/finance_research_agent/domain/quality.py).
 
 FACT claims require relevant subject/time/field evidence; CALCULATION claims
 must match versioned MetricResult values, units, periods and inputs; INFERENCE
@@ -1372,14 +1372,14 @@ contain their signatures and contract docstrings.
 
 | Layer | Public API | Responsibility |
 | --- | --- | --- |
-| [Case evaluation](../src/finance_research_agent/evals/regime.py) | `RegimeEvalCase`, `RegimeEvalObservation`, `evaluate_regime_case` | Freeze caller-supplied historical outcomes, policy, cutoff, expected regime, and tags; run the existing regime workflow once; record expected versus actual regime. |
-| [Aggregate evaluation](../src/finance_research_agent/evals/regime.py) | `RegimeEvalReport`, `TagEvalSummary`, `evaluate_regime_cases` | Evaluate a nonempty tuple with unique case IDs in caller order; own aggregate counts, accuracy, confusion counts, and per-tag summaries. |
-| [Frozen benchmark execution](../src/finance_research_agent/evals/regime_benchmark.py) | `RegimeBenchmark`, `build_regime_benchmark_v1`, `RegimeBenchmarkRun`, `run_regime_benchmark` | Define a named/versioned corpus sharing one complete policy; build the four authored synthetic v1 cases; attach benchmark, policy, and caller-supplied system identity to the aggregate evaluator's original report. |
-| [Benchmark comparison](../src/finance_research_agent/evals/regime_benchmark.py) | `RegimeBenchmarkComparison`, `compare_regime_benchmark_runs` | Check matching benchmark name/version and policy version, then return candidate-minus-baseline report accuracy with both revision labels. |
-| [Temporal contracts](../src/finance_research_agent/evals/temporal.py) | `WalkForwardWindow`, `validate_walk_forward_plan` | Validate strictly separated UTC training/evaluation bounds and caller-ordered, nonoverlapping evaluation windows. |
-| [Point-in-time replay](../src/finance_research_agent/evals/regime_replay.py) | `RegimeReplayCase` | Wrap an existing case; require its cutoff to equal decision time and every outcome's evidence cutoff to be no later than that decision. |
-| [Walk-forward orchestration](../src/finance_research_agent/evals/walk_forward_replay.py) | `WalkForwardReplay`, `WalkForwardReplayPlan`, `evaluate_walk_forward_replay` | Bind replay cases to closed evaluation intervals, validate temporal order and global case-ID uniqueness, then flatten cases into the existing aggregate evaluator. |
-| [Regression policy](../src/finance_research_agent/evals/regime_regression.py) | `RegimeRegressionPolicy`, `RegimeRegressionGateResult`, `evaluate_regime_regression_gate` | Apply an absolute accuracy floor and allowed degradation to compatible benchmark runs, retaining original metrics and deterministic failure reasons. |
+| [Case evaluation](../../src/finance_research_agent/evals/regime.py) | `RegimeEvalCase`, `RegimeEvalObservation`, `evaluate_regime_case` | Freeze caller-supplied historical outcomes, policy, cutoff, expected regime, and tags; run the existing regime workflow once; record expected versus actual regime. |
+| [Aggregate evaluation](../../src/finance_research_agent/evals/regime.py) | `RegimeEvalReport`, `TagEvalSummary`, `evaluate_regime_cases` | Evaluate a nonempty tuple with unique case IDs in caller order; own aggregate counts, accuracy, confusion counts, and per-tag summaries. |
+| [Frozen benchmark execution](../../src/finance_research_agent/evals/regime_benchmark.py) | `RegimeBenchmark`, `build_regime_benchmark_v1`, `RegimeBenchmarkRun`, `run_regime_benchmark` | Define a named/versioned corpus sharing one complete policy; build the four authored synthetic v1 cases; attach benchmark, policy, and caller-supplied system identity to the aggregate evaluator's original report. |
+| [Benchmark comparison](../../src/finance_research_agent/evals/regime_benchmark.py) | `RegimeBenchmarkComparison`, `compare_regime_benchmark_runs` | Check matching benchmark name/version and policy version, then return candidate-minus-baseline report accuracy with both revision labels. |
+| [Temporal contracts](../../src/finance_research_agent/evals/temporal.py) | `WalkForwardWindow`, `validate_walk_forward_plan` | Validate strictly separated UTC training/evaluation bounds and caller-ordered, nonoverlapping evaluation windows. |
+| [Point-in-time replay](../../src/finance_research_agent/evals/regime_replay.py) | `RegimeReplayCase` | Wrap an existing case; require its cutoff to equal decision time and every outcome's evidence cutoff to be no later than that decision. |
+| [Walk-forward orchestration](../../src/finance_research_agent/evals/walk_forward_replay.py) | `WalkForwardReplay`, `WalkForwardReplayPlan`, `evaluate_walk_forward_replay` | Bind replay cases to closed evaluation intervals, validate temporal order and global case-ID uniqueness, then flatten cases into the existing aggregate evaluator. |
+| [Regression policy](../../src/finance_research_agent/evals/regime_regression.py) | `RegimeRegressionPolicy`, `RegimeRegressionGateResult`, `evaluate_regime_regression_gate` | Apply an absolute accuracy floor and allowed degradation to compatible benchmark runs, retaining original metrics and deterministic failure reasons. |
 
 ```mermaid
 flowchart TD
