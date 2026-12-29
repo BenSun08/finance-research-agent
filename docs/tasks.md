@@ -13,29 +13,25 @@ A fresh Python 3.12 checkout installed the hash-locked environment and passed
 the temporary wheel installation test. See the PR for revision-specific CI
 results. Preserve the [existing research build](#existing-foundation).
 
-**Next product work** — [Folio handoff](#folio-handoff) in a separate change.
-No trading code, live provider calls, installed Work checks or schedule changes
-are part of repository setup. Keep the [seven readiness items](checklist.md#implementation-readiness)
+**Folio** — P1 [synthetic ledger and replay](#synthetic-ledger-scope) complete.
+Use the [statement test](quickstart.md#folio-synthetic-ledger) to reproduce the
+checkpoints. The next independent step is a synthetic P2 workbench. See the
+[Folio handoff](#folio-handoff). Keep the [seven readiness items](checklist.md#implementation-readiness)
 open until their respective evidence exists. For a specific execution task use
 `python3 -m scripts.dev read tasks T005` with its ID.
 
 ## Folio handoff
 
-Status: NOT_STARTED. The selected direction adds an interactive intraday simulation
+Status: IN_PROGRESS. The selected direction adds an interactive intraday simulation
 profile to the existing research project. This entry records the next work and
 unresolved dependencies. The [daily profile](spec.md#fr-06-simulated-execution-and-accounting)
 and its replay semantics still apply to the original design.
 
-1. **P0** Reconcile the requested `intraday-paper-v1` profile with FR-02, FR-05,
-   FR-06 and FR-08, the [command boundary](contracts.md#target-command-and-query-contracts),
-   data model and implementation gates. Keep research interfaces and historical
-   versions intact. Record the scope and evidence needed for each independent slice.
-2. **P1** Prove the reusable local ledger and offline replay first with synthetic
-   data, automated tests and a transaction statement. With USD 2,000, zero slippage
-   and USD 1 per fill, buy 10 at 100 with a 95 protective stop. Reduce by 4 at 102.
-   Expect 999 settled, 407 unsettled, 6 shares protected, 6.60 realized gain,
-   equity 2,018 and 1,406 available after T+1. Exercise replay, duplicates,
-   stale prices, simultaneous stops and recovery before claiming correctness.
+1. **P0** The [intraday scope](spec.md#folio-intraday-scope) now distinguishes
+   the synthetic profile from daily processing. Review the production
+   `intraday-paper-v1` command, data and source contracts before activation.
+2. **P1 COMPLETE** The [synthetic proof](#synthetic-ledger-scope) covers the
+   ledger, failure paths, statement and offline replay.
 3. **P2** Build the local dark Folio workbench in a separate module with a
    loopback Python service, SQLite and browser updates. Include a chart, bid/ask,
    account balances, positions, editable ticket, preview, explicit confirmation
@@ -49,6 +45,33 @@ and its replay semantics still apply to the original design.
    including the example of reducing a five-share suggestion to four. Manual
    actions and adopted suggestions share risk checks and human confirmation.
    Only previously confirmed protection can trigger unattended. Exclude real trades.
+
+### Synthetic ledger scope
+
+P1 is a standalone change from `4965bcb` for the [synthetic profile](contracts.md#folio-synthetic-profile).
+The [fixture](../tests/folio/synthetic.py) uses USD 2,000, zero slippage, USD 1
+per fill, USD 2,000 maximum exposure, USD 150 stop risk and five-second quote
+freshness. The [statement](../tests/folio/test_statement.py) checked each row
+against hand calculations and byte-for-byte replay after reopening SQLite.
+
+| Synthetic checkpoint | Settled | Unsettled | Shares | Cost | Realized | Equity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fund | 2,000 | 0 | 0 | 0 | 0 | 2,000 |
+| Buy 10 at 100, bid 99.99, stop 95 | 999 | 0 | 10 | 1,001 | 0 | 1,998.90 |
+| Sell 4 at 102, stop covers 6 | 999 | 407 | 6 | 600.60 | 6.60 | 2,018 |
+| T+1 after the weekend and synthetic holiday | 1,406 | 0 | 6 | 600.60 | 6.60 | 2,018 |
+| Bid gaps to 94, stop exits 6 | 1,406 | 563 | 0 | 0 | −31 | 1,969 |
+| Final T+1 | 1,969 | 0 | 0 | 0 | −31 | 1,969 |
+
+The [ledger tests](../tests/folio/test_ledger.py) cover weighted costs,
+cash and risk rejections, stale quotes and simultaneous stops. An independent
+[integer and fraction calculation](../tests/folio/test_reference.py) checks
+5,000 fills and 100 settlements in seeded synthetic books. The
+[journal tests](../tests/folio/test_journal.py) cover competing writers,
+duplicates, missed protection before settlement, corruption, page exhaustion
+and process loss on either side of commit. The [model tests](../tests/folio/test_models.py)
+cover strict immutable inputs. No host, provider, UI, live monitoring or
+deployment is part of P1. T01–T10 need their own evidence.
 
 ## Current delivery
 
@@ -76,7 +99,8 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Typed local MCP operations and three bounded skills | IMPLEMENTED | [operations](../src/finance_research_agent/application/operations.py), [skill index](../skills/README.md) |
 | Scenarios, failure evaluation, offline CI, doctor and release evidence machinery | IMPLEMENTED | [release gates](../src/finance_research_agent/evaluation/release_gates.py), [CI](../.github/workflows/ci.yml); baseline includes release-readiness merge `e5df43c` and CI fix `aa3fb0d` |
 | Full-source research conformance | DEFERRED | Existing readiness model requires separately approved source scope |
-| Actual Work integration, six-role loop, simulator, ledger and dashboard | NOT_STARTED | No production implementation established in D0 |
+| Synthetic Folio ledger and offline replay | IMPLEMENTED | [P1 evidence](#synthetic-ledger-scope) |
+| Actual Work integration, six-role loop, production simulator and dashboard | NOT_STARTED | No production implementation established in D0 |
 | Installed-host checks, live smoke and personal elapsed-day graduation | NOT_ESTABLISHED_HERE | Require their own verified/operator evidence; local checks do not substitute |
 
 ## Folio client delivery
@@ -84,7 +108,7 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Work | Status | Decision or next step |
 | --- | --- | --- |
 | [Client architecture](plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](spec.md#fr-08-dashboard-and-controls) and the [transport contract](contracts.md#folio-web-transport). |
-| Browser implementation | NOT_STARTED | Prove the synthetic ledger and replay first. Validate the selected libraries, local API and browser behavior against T076–T080. |
+| Browser implementation | NOT_STARTED | Use P1 as the synthetic reference. Validate the selected libraries, local API and browser behavior against T076–T080. |
 | Native desktop package | DEFERRED | Revisit Tauri 2 after the web client is usable and a native requirement is identified. |
 
 Use synthetic inputs for the initial browser proof. T076–T080 cover integration

@@ -12,9 +12,10 @@ is optional later. See the [client delivery status](docs/tasks.md#folio-client-d
 The current build is **0.5.0.dev0**. It implements the research foundation:
 market-data normalization, regime/setup analysis, frozen evidence packets,
 validated reports, immutable storage/replay, evaluation and a typed local MCP
-interface. Work integration, the six-role decision loop, simulated accounts and
-a dashboard are approved design work, not available features yet. There is no
-real-money trading or brokerage integration.
+interface. An isolated [Folio test](docs/quickstart.md#folio-synthetic-ledger)
+now runs a synthetic USD ledger and prints a reconciled statement after offline
+replay. The interactive account, dashboard, Work integration and six-role loop
+remain planned. There is no real-money trading or brokerage integration.
 
 ## Start here
 

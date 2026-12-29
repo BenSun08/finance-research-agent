@@ -39,6 +39,26 @@ it remains distinct from the canonical Product A `domain.models.MarketSnapshot`.
 Legacy plan states remain DRAFT, REVIEW_REQUIRED, BLOCKED and EXPIRED. They do
 not acquire approval or simulated-execution meaning through a documentation change.
 
+## Synthetic Folio journal
+
+The [private profile](contracts.md#folio-synthetic-profile) uses one owner-only
+SQLite file per disposable directory. A funding receipt freezes the profile and
+initial capital at balance version 1. Each subsequent record binds the command,
+its effective time, processing time, outcome, optional fill, released sale lots
+and resulting balance. Each unpaid lot links to its sell or stop command.
+The balance keeps total remaining acquisition cost, one whole-position stop,
+the last observed quote and cumulative realized result. Market value, unrealized
+result and equity derive from these fields.
+
+The journal sequence includes rejected commands. A balance version advances
+only on success. A transaction appends the canonical receipt and its SHA-256
+digest over the previous digest and current bytes, then advances the head
+reference. Replay verifies the head, sequence, hashes and exact recomputed
+receipts from funding. This catches corruption and projection drift. It assumes
+a trusted local store without an external signature or rollback anchor.
+The fixture limit is 256 records including funding. These private records have
+no registered operation, production schema or migration path.
+
 ## Target relationships
 
 ```mermaid

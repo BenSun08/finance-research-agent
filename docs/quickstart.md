@@ -60,6 +60,25 @@ and pipe support. Rerun in a permitted environment with the offline guard intact
 See [test selection](../tests/AGENTS.md) and
 [delivery](operations.md#development-and-delivery) for the rest of the workflow.
 
+## Folio synthetic ledger
+
+From the configured checkout, run the statement alone or the full Folio tests.
+Both commands use disposable private SQLite files and the offline test guard.
+
+```bash
+python3 -m scripts.dev test tests/folio/test_statement.py
+python3 -m scripts.dev test tests/folio
+```
+
+The [statement test](../tests/folio/test_statement.py) reopens the database,
+recomputes every receipt from stored inputs and compares each balance with a
+hand-calculated example. It prints six CSV rows after the checks pass. Each
+`difference` must be `0.00`. The first settlement carries Friday's bid and its
+original timestamp. The new Tuesday quote then triggers the protective exit.
+See the [verified checkpoints](tasks.md#synthetic-ledger-scope) and
+[simulation rules](contracts.md#folio-synthetic-profile). No service, Work
+connection, API key, live quote or persistent user account is involved.
+
 ## Diagnostic CLI
 
 The installed CLI supports these commands:
