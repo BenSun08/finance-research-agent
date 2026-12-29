@@ -34,6 +34,24 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Actual Work integration, six-role loop, simulator, ledger and dashboard | NOT_STARTED | No production implementation established in D0 |
 | Installed-host checks, live smoke and personal elapsed-day graduation | NOT_ESTABLISHED_HERE | Require their own verified/operator evidence; local checks do not substitute |
 
+## Folio client delivery
+
+| Work | Status | Decision or next step |
+| --- | --- | --- |
+| [Client architecture](plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](spec.md#fr-08-dashboard-and-controls) and the [transport contract](contracts.md#folio-web-transport). |
+| Browser implementation | NOT_STARTED | Prove the synthetic ledger and replay first. Validate the selected libraries, local API and browser behavior against T076–T080. |
+| Native desktop package | DEFERRED | Revisit Tauri 2 after the web client is usable and a native requirement is identified. |
+
+Use synthetic inputs for the initial browser proof. T076–T080 cover integration
+with the full portfolio lifecycle. Keep the research CLI and MCP independent of
+a frontend build. The seven [implementation gates](checklist.md#implementation-readiness)
+remain open.
+
+For the separate `intraday-paper-v1` work, specify a manual ticket and editable
+AI suggestions with preview and explicit human confirmation. Define execution
+and protection rules before enabling submission. Preserve the daily profile's
+next-opening rules and replay semantics.
+
 ## Planned implementation
 
 Production implementation remains NOT_STARTED. T03–T05 have design work in
@@ -242,11 +260,11 @@ Independent test: inspect one complete and one failed/recovered cycle in the loc
 - [ ] T073 [US5] Implement `src/finance_research_agent/application/trading_evaluation.py` and `trading.evaluate` in `src/finance_research_agent/application/trading_operations.py`; freeze schedules/manifests, compare compatible available results and append recovery revisions without rewriting decisions, prior metrics or original peaks. (Depends on: T072.)
 - [ ] T074 [US5] Implement MemoryRecord and bounded as-of retrieval/reflection in `src/finance_research_agent/domain/trading_models.py` and `src/finance_research_agent/application/trading_memory.py`, exposing `trading.query_memory` through `src/finance_research_agent/application/trading_operations.py`; activate memory-record checks in `tests/application/test_trading_memory.py` and export its reviewed schema through `src/finance_research_agent/schema_export.py`; preserve “Hypothesis/decision/outcome/reflection kind, availability time, linked evidence/run/policy and counter-evidence; no implicit policy authority”. (Depends on: T073.)
 - [ ] T075 [US5] Implement trusted human `trading.approve_policy` and pool/configuration writes in `src/finance_research_agent/application/trading_operations.py` and `src/finance_research_agent/application/trading_service.py`; reject stale versions and model-supplied actor claims, retain approval/effective boundaries and create a separate portfolio/evaluation for changed starting capital. (Depends on: T074.)
-- [ ] T076 [US5] Select and review the local dashboard framework, transport, authentication and exact file/dependency scope in `docs/plan.md` and `docs/contracts.md`; compare alternatives against cost/local-only constraints. The following UI paths are proposed review targets, not an already selected stack; resolve any path changes here before implementation. (Depends on: T075.)
-- [ ] T077 [US5] Add approved UI acceptance tests in `tests/integration/test_trading_dashboard.py`: one complete and one failure/recovery cycle, stale writes, human-only controls, simulated labels, authoritative number links, frozen/current distinction, unavailable metrics and no implied Work launch. (Depends on: T076.)
+- [ ] T076 [US5] Validate the [selected Folio stack](plan.md#folio-client-stack) and [transport](contracts.md#folio-web-transport). Confirm dependency versions, lockfiles, chart attribution, local session protection, build packaging and exact paths against the cost and local-only constraints. (Depends on: T075.)
+- [ ] T077 [US5] Add service tests in `tests/integration/test_trading_dashboard.py` and browser tests under `web/`. Cover success and recovery, stale writes, cross-origin rejection, human-only controls, simulated labels, evidence links, unavailable metrics, replay isolation and independent Work startup. (Depends on: T076.)
 - [ ] T078 [US5] Implement read projections in `src/finance_research_agent/application/trading_dashboard.py`; serve pool/policy, evidence/roles, decisions/rejections, orders/fills, cash/positions/equity, evaluations/reflections and pause state from versioned stored records with bounded pagination and no financial recalculation. (Depends on: T077.)
-- [ ] T079 [US5] Implement the approved local UI at `src/finance_research_agent/adapters/trading_dashboard.py` using the selected framework and reviewed assets; route human controls through trusted application operations, display pause effects and historical/unavailable states, and keep Work initiation separate. (Depends on: T078.)
-- [ ] T080 [US5] Run `tests/integration/test_trading_dashboard.py` and actual local UI/operator checks, including all benchmark/recovery/memory cases; record implementation tests, observed UI behavior and missing evidence separately in `docs/tasks.md` without claiming profitability or installed Work behavior from rendering alone. (Depends on: T079.)
+- [ ] T079 [US5] Build the React and TypeScript client under `web/` and the FastAPI adapter in `src/finance_research_agent/adapters/trading_dashboard.py`. Serve local assets through Uvicorn, use REST for scoped reads and human actions, and WebSocket for updates. Show pause effects and historical or unavailable states. Keep Work initiation separate. (Depends on: T078.)
+- [ ] T080 [US5] Verify the locked web build, type checks, browser tests and `tests/integration/test_trading_dashboard.py`. Exercise disconnects, receipt recovery, tab closure and replay on the local target alongside the benchmark, recovery and memory cases. Record observed results and gaps separately from Work access and investment performance. (Depends on: T079.)
 
 ### Phase 8: Migration, hardening and release evidence
 

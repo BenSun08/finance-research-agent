@@ -1,9 +1,10 @@
 # Quickstart
 
 This guide runs the existing research build, version `0.5.0.dev0`, on Python
-3.12 or newer. The approved trading-agent target is described in [spec](spec.md);
-there is no implemented paper-account or dashboard command yet. The first Work
-integration must pass [RQ-01](research.md#rq-01-work-integration).
+3.12 or newer. The [Folio web stack](plan.md#folio-client-stack) is a design
+decision. There is no dashboard command, web server or paper account to start
+in this build. The commands below need neither Node.js nor desktop tooling.
+Work integration still requires [RQ-01](research.md#rq-01-work-integration).
 
 ## Install the current build
 
