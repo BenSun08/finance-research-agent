@@ -191,6 +191,9 @@ def validate_documentation(root: Path) -> tuple[str, ...]:
         root / "README.md",
         root / "skills/README.md",
         root / "AGENTS.md",
+        root / "src/AGENTS.md",
+        root / "tests/AGENTS.md",
+        root / ".github/pull_request_template.md",
         *(
             root / "docs" / name
             for name in (

@@ -11,6 +11,53 @@ satisfy elapsed personal shadow evidence. Current research still requires human
 review. This is distinct from the future, manually started simulated-trading
 cycle approved in the specification.
 
+## Development and delivery
+
+Use this procedure for authorized repository changes. For a review or preview,
+inspect only and report findings by severity with location, impact and evidence.
+Do not stage, commit or submit review comments during a read-only request.
+
+1. **Orient.** Check `git status --short --branch`, local changes, the remote and
+   the target branch. Inspect the task, owning document, code and tests. State
+   the observable result and regression risk. Protect unrelated staged and
+   unstaged work. Use an isolated worktree if local changes would overlap.
+2. **Prepare.** For a new change, fetch the established target with
+   `git fetch origin main` and create a topic branch from `origin/main`. Resume
+   an existing task branch and PR when present. Check `.github/workflows/` and
+   any deployment integrations before pushing and again before merging.
+3. **Implement.** Use the [ownership map](constitution.md#one-authority-per-document-category)
+   and [test selection](../tests/AGENTS.md). Demonstrate the relevant failure,
+   implement the smallest maintainable fix and run focused checks. Update
+   canonical references and task evidence in place. Record a blocker, its scope
+   and the next independent action when work cannot finish.
+4. **Verify and review.** Run `python3 -m scripts.dev review`. Inspect the actual
+   branch delta from the reported merge base, untracked files and
+   `git diff --cached`. Check authorization, private data, backward compatibility,
+   failure paths, tests and rollback. Stage only intended paths or hunks.
+   Run `python3 -m scripts.dev verify` and inspect the final staged patch.
+   The helper reads working files. Keep staged contents in sync with what was
+   tested and isolate unrelated work when it would affect verification.
+5. **Deliver.** Check commit identity and visibility. Keep personal email
+   addresses private on public remotes. Commit only reviewed changes with a
+   descriptive message. Confirm `git show --stat HEAD` and the pending branch range. Push the topic
+   branch to the established remote with `git push --set-upstream origin HEAD`.
+   Use the GitHub connector or authenticated `gh` to find the PR by head and
+   base, then create or update it using the [PR template](../.github/pull_request_template.md).
+   Include the observed results, remaining limits and recovery path.
+6. **Follow through.** Check the PR head, diff, mergeability, reviews and
+   [CI matrix](#ci-release-gates). Inspect failing steps, reproduce locally and
+   push a verified follow-up commit. Recheck after head changes. Never bypass
+   protections or count pending checks as passing. Merge only within the requested
+   delivery scope after required checks, reviews and policies are satisfied.
+   Verify the resulting target and any authorized deployment. For PR-only scope
+   leave it open. Report the commit, PR URL, check status and outstanding action.
+
+If the remote is unavailable, retain the verified local commit and report the
+precise failed step. If a push is rejected, inspect the remote branch and integrate
+compatible changes without overwriting others. Use [change control](constitution.md#change-control)
+for consequential actions. Keep [release evidence](#exact-head-github-evidence)
+separate from local tests and a PR's merge checks.
+
 ## Saved task prompt
 
 Status: PAUSED. This retained prompt applies only to the existing research skill.

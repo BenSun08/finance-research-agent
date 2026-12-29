@@ -7,40 +7,57 @@ integration must pass [RQ-01](research.md#rq-01-work-integration).
 
 ## Install the current build
 
-Use a private environment in a checkout. The lock file and CI interpreter matrix
-are the reproducible installation reference. With the desired Python selected:
+From the checkout root on macOS or Linux, use Python 3.12+ with `venv` and
+`ensurepip`, Git and Bash. The read and review commands use only the standard library and Git.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --require-hashes -r requirements.lock
-python -m pip install --no-deps --no-build-isolation -e .
+python3 -m scripts.dev --help
+python3 -m scripts.dev read tasks handoff
+python3 -m scripts.dev setup
+python3 -m scripts.dev check
 ```
 
-Installation can download dependencies. Existing runtime dependencies are listed
-in [pyproject.toml](../pyproject.toml); documentation consolidation does not add
-any dependency or change the version. Keep project metadata, package version and
-this current-version statement aligned on future releases.
+The [development entry point](../scripts/dev.py) creates or reuses `.venv`, ensures
+pip is available for the fresh-wheel test, installs the hash-locked requirements
+and installs this checkout in editable mode without a second dependency resolution.
+Setup may download packages. Rerun it after a dependency change. The other commands
+use local files. No credentials, provider account or personal configuration are needed.
+For direct use of installed commands, run `source .venv/bin/activate`.
+
+## Find the relevant section
+
+Use a canonical document name without the extension. The first command lists
+heading anchors. The next two print just the matching section or task with dependencies.
+
+```bash
+python3 -m scripts.dev read contracts
+python3 -m scripts.dev read contracts target-numerical-and-ledger-contract
+python3 -m scripts.dev read tasks T005
+```
 
 ## Offline checks
 
-From the configured development environment:
+| Command after `python3 -m scripts.dev` | What it covers |
+| --- | --- |
+| `test tests/contracts/test_development.py` | Focused offline pytest. Omit paths to run all nonlive tests. |
+| `review` | Branch status, changed paths and whitespace across the branch, index and working tree. Review file contents separately. |
+| `check` | Docs, examples, schema drift, changed Python formatting, Ruff, mypy and review |
+| `verify` | Check plus locked export comparison, [doctor](operations.md#local-doctor), tracked secrets, full offline tests including packaging and at least 90% package coverage |
 
-```bash
-python -m finance_research_agent.schema_export --check
-python -m scripts.check_docs_examples
-FINANCE_RESEARCH_AGENT_OFFLINE_TESTS=1 PYTHONPATH=tests/network_guard:src:. python -m pytest
-ruff check .
-mypy src
-```
+Review, check and verify use the merge base with the local `origin/main` ref.
+Use `--base REF` for a different target or a local-only clone. Fetch the intended
+base before delivery. Missing history fails visibly. The helper never runs
+Git fetch, stages files, commits or publishes. The secret scanner checks tracked paths, so stage
+intended new files before final verification.
 
-Default pytest excludes live tests. The environment guard blocks outbound network
-while retaining local subprocess/stdio infrastructure. For an isolated synthetic
-host smoke, explicitly clear `ALPACA_API_KEY` and `ALPACA_API_SECRET` and set
-`AI_MARKET_RESEARCH_DOTENV_PATH` to an empty owner-only file so credential fallback
-cannot reach personal configuration. Use a disposable private data directory
-containing copies of the five [example policies](../config/examples/watchlist.yaml)
-and the other YAML examples. Those policies are fixtures, not live-source setup.
+Tests and checks use a disposable private copy of the [synthetic policies](../config/examples/watchlist.yaml),
+an empty private dotenv, empty provider settings and the Python network guard.
+A failure returns a nonzero status. Fix the cause, rerun the relevant command,
+then verify again. If MCP initialization times out, isolate the stdio tests in
+`tests/adapters/test_mcp_bootstrap_integration.py` and check local subprocess
+and pipe support. Rerun in a permitted environment with the offline guard intact.
+See [test selection](../tests/AGENTS.md) and
+[delivery](operations.md#development-and-delivery) for the rest of the workflow.
 
 ## Diagnostic CLI
 
