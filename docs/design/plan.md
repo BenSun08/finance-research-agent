@@ -2,8 +2,9 @@
 
 The 2026-10-23 architecture baseline incorporates the approved product target
 and fifteen clarifications. The [Folio client stack](#folio-client-stack) is now
-selected. The [synthetic ledger](../project/tasks.md#synthetic-ledger-scope) is an isolated
-offline implementation.
+selected. The [synthetic ledger](../project/tasks.md#synthetic-ledger-scope) and
+[browser workbench](../project/tasks.md#synthetic-workbench-scope) run locally
+with fictional prices.
 Resolve the [research gates](research.md#implementation-gates) and review the
 concrete first implementation slice before production changes.
 Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](../project/tasks.md).
@@ -85,23 +86,30 @@ workflow engine or be replaced to support an external host.
 
 ## Folio client stack
 
-**Selected for the first web client.** The current research build still runs
-through the Python CLI and MCP over stdio. This [delivery plan](../project/tasks.md#folio-client-delivery)
-adds a browser client alongside them.
+**Implemented for the synthetic profile.** The [checkout client](../guides/quickstart.md#folio-workbench)
+runs alongside the existing research CLI and stdio MCP service. They have
+independent entry points and the research commands have no frontend build step.
 
 | Layer | Technology | Responsibility |
 | --- | --- | --- |
 | Client | React, TypeScript, Vite | Build the local workbench, order ticket, decision views and replay timeline. |
-| Components | shadcn/ui and Tailwind CSS | Share accessible controls, focus states and the dark visual theme. |
+| Components | Tailwind CSS and local shadcn/ui-style controls built on Radix primitives | Share the dark theme, button variants, tooltips, modal focus and dismissal. |
 | Charts | TradingView Lightweight Charts | Render price bars, fill markers and stop levels from service data. The chart library supplies no market feed. |
 | Local UI state | Zustand | Keep the selected instrument, draft edits, panel state and replay cursor. |
 | Server state | TanStack Query | Cache versioned snapshots and refresh affected views on service updates. Separate live and historical query keys. |
 | Local service | FastAPI on Uvicorn | Serve built assets and the typed REST and WebSocket interfaces on loopback. |
 | Research and accounting | Python, Pydantic, SQLite, existing MCP | Reuse the research core and MCP boundary. Python owns validation and accounting. SQLite persists the simulated account. |
 
-Keep web sources in the proposed `web/` directory. Build assets locally with
-Vite and serve them from the API origin. The service owns quote subscriptions
-and protection monitoring independently of open tabs. The browser uses the
+Vite builds `web/` into `web/dist/`. The [loopback server](../../src/finance_research_agent/folio/server.py)
+serves these assets from the API origin. A fixed, manually advanced clock
+keeps every displayed price reproducible and makes the P1 fixture usable
+without access to a provider. The [workbench](../../src/finance_research_agent/folio/workbench.py)
+previews the same ledger transition used for confirmation. WebSocket messages
+invalidate stale views. REST supplies verified frames before actions resume.
+The existing journal rechecks the bounded prefix on reads and writes.
+
+P3 still needs independent service-side quote subscriptions and protection
+monitoring after validating feed access and recovery. The browser uses the
 [Folio transport contract](contracts.md#folio-web-transport) and has no direct
 access to providers, database files or MCP tools. Work integration retains its
 [separate feasibility check](research.md#rq-01-work-integration).

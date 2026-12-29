@@ -5,17 +5,20 @@ agent with a local simulated portfolio. The approved target combines six researc
 and decision roles in ChatGPT Work with local evidence validation, risk controls,
 simulated execution, accounting, replay and evaluation.
 
-**Folio** is the planned local web client. The [selected stack](docs/design/plan.md#folio-client-stack)
-pairs React and TypeScript with a FastAPI service and SQLite. A desktop wrapper
-is optional later. See the [client delivery status](docs/project/tasks.md#folio-client-delivery).
+**[Start Folio](docs/guides/quickstart.md#folio-workbench)** to explore a fictional
+stock, review and confirm simulated orders, manage a position and replay the
+account at any saved event. The [local web client](docs/design/plan.md#folio-client-stack)
+pairs React and TypeScript with FastAPI and SQLite. Prices advance on demand.
 
 The current build is **0.5.0.dev0**. It implements the research foundation:
 market-data normalization, regime/setup analysis, frozen evidence packets,
 validated reports, immutable storage/replay, evaluation and a typed local MCP
 interface. An isolated [Folio test](docs/guides/quickstart.md#folio-synthetic-ledger)
 now runs a synthetic USD ledger and prints a reconciled statement after offline
-replay. The interactive account, dashboard, Work integration and six-role loop
-remain planned. There is no real-money trading or brokerage integration.
+replay. The [synthetic workbench](docs/project/tasks.md#synthetic-workbench-scope)
+uses the same accounting rules. Live data for Folio, continuous monitoring, Work
+integration and the six-role loop remain planned. There is no real-money trading
+or brokerage integration.
 
 ## Start here
 

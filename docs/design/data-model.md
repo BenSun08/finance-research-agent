@@ -59,6 +59,16 @@ a trusted local store without an external signature or rollback anchor.
 The fixture limit is 256 records including funding. These private records have
 no registered operation, production schema or migration path.
 
+The [workbench](../guides/quickstart.md#folio-workbench) creates funding and
+the initial [sample tape](../../src/finance_research_agent/folio/tape.py) in one
+transaction. Subsequent starts verify and reopen the same journal. Reviews
+are temporary in-memory commands. Only submitted effects have durable receipts.
+The [display model](../../src/finance_research_agent/folio/views.py) uses the
+one-based journal sequence as the replay cursor and the separate balance
+version for write preconditions. A historical frame contains its prefix,
+selected receipt and immediately preceding balance. The client fixes the last
+selectable event when entering replay.
+
 ## Target relationships
 
 ```mermaid

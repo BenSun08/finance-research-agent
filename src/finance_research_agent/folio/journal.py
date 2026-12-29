@@ -30,7 +30,7 @@ class Conflict(ValueError):
     """A request used an existing ID with different content."""
 
 
-def _append(db: sqlite3.Connection, seq: int, previous: bytes, receipt: Receipt) -> None:
+def _append(db: sqlite3.Connection, seq: int, previous: bytes, receipt: Receipt) -> bytes:
     if seq > MAX_RECORDS:
         raise ValueError("synthetic journal capacity reached")
     body = canonical_bytes(receipt)
@@ -41,6 +41,7 @@ def _append(db: sqlite3.Connection, seq: int, previous: bytes, receipt: Receipt)
            DO UPDATE SET seq = excluded.seq, digest = excluded.digest""",
         (seq, digest),
     )
+    return digest
 
 
 def _rebuild(db: sqlite3.Connection) -> tuple[Profile, tuple[Receipt, ...], bytes]:
@@ -118,8 +119,10 @@ class Journal:
             db.execute("COMMIT")
 
     @classmethod
-    def create(cls, root: Path, profile: Profile) -> Self:
-        initial = fund(Profile.model_validate(profile))
+    def create(cls, root: Path, profile: Profile, *, seed: tuple[Command, ...] = ()) -> Self:
+        """Commit funding and an optional bounded synthetic tape in one transaction."""
+        profile = Profile.model_validate(profile)
+        initial = fund(profile)
         book = cls(root)
         book._check_root()
         book.path.touch(mode=0o600, exist_ok=False)
@@ -130,7 +133,15 @@ class Journal:
             db.execute("""CREATE TABLE head (
                 id INTEGER PRIMARY KEY CHECK (id = 1), seq INTEGER NOT NULL REFERENCES records(seq),
                 digest BLOB NOT NULL)""")
-            _append(db, 1, b"", initial)
+            digest = _append(db, 1, b"", initial)
+            state = initial.state
+            for seq, command in enumerate(seed, start=2):
+                request = Command.model_validate(command)
+                row = apply(profile, state, request, recorded_at=request.effective_at)
+                if row.reason is not None:
+                    raise ValueError(f"invalid synthetic seed: {row.reason}")
+                digest = _append(db, seq, digest, row)
+                state = row.state
         return book
 
     def replay(self) -> tuple[Receipt, ...]:
