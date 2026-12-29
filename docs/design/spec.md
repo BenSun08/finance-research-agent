@@ -56,10 +56,10 @@ three skills, and a separate bounded generic AgentRuntime. Operational compositi
 uses Alpaca market data and a local exchange calendar. Missing event/macro source
 capabilities remain explicit and currently block actionable research plans.
 
-The six-role research team, production Work integration, dashboard and portfolio
-decision loop remain target capabilities. A separate [synthetic Folio proof](../project/tasks.md#synthetic-ledger-scope)
-exercises local fills, positions, settlement and replay. Existing research states
-and outputs retain their meanings during migration.
+The six-role research team, production Work integration and full portfolio
+decision loop remain target capabilities. The [synthetic Folio workbench](../project/tasks.md#synthetic-workbench-scope)
+exercises local fills, positions, settlement and replay. Existing research
+states and outputs retain their meanings during migration.
 
 ### Folio intraday scope
 
@@ -69,8 +69,10 @@ For FR-05 and FR-08, manual tickets and edited or adopted suggestions require
 the same risk checks, a preview and explicit human confirmation. Only an
 existing confirmed protective stop can act during unattended quote recovery.
 Replay is read-only. The [offline profile](contracts.md#folio-synthetic-profile)
-starts with synthetic confirmed instructions. Human authorization, source
-entitlements, continuous monitoring and browser controls need separate evidence.
+starts with sample instructions and accepts explicitly confirmed browser
+tickets against the displayed synthetic spread. Only a manual clock step
+introduces another market observation. Production authorization, source
+entitlements, continuous monitoring and Work suggestions need separate evidence.
 
 ## User scenarios
 

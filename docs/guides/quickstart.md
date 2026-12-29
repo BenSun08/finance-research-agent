@@ -1,9 +1,7 @@
 # Quickstart
 
-This guide runs the existing research build, version `0.5.0.dev0`, on Python
-3.12 or newer. The [Folio web stack](../design/plan.md#folio-client-stack) is a design
-decision. There is no dashboard command, web server or paper account to start
-in this build. The commands below need neither Node.js nor desktop tooling.
+This guide runs the research build, version `0.5.0.dev0`, on Python 3.12 or newer.
+Only the optional [Folio workbench](#folio-workbench) needs a Node.js build.
 Work integration still requires [RQ-01](../design/research.md#rq-01-work-integration).
 
 ## Install the current build
@@ -79,6 +77,47 @@ original timestamp. The new Tuesday quote then triggers the protective exit.
 See the [verified checkpoints](../project/tasks.md#synthetic-ledger-scope) and
 [simulation rules](../design/contracts.md#folio-synthetic-profile). No service, Work
 connection, API key, live quote or persistent user account is involved.
+
+## Folio workbench
+
+Run [setup](#install-the-current-build) from the checkout root. Use Node.js
+22.12+ with npm (tested with Node.js 24). Build once and after client changes.
+
+```bash
+npm --prefix web ci --ignore-scripts
+npm --prefix web run build
+.venv/bin/python -m finance_research_agent.folio.server
+```
+
+Open `http://127.0.0.1:8765/` on the same machine. Use the numeric address
+and the port printed by the service. The first launch creates a private
+synthetic book in `local-data/folio/`. Restarting reopens it. Stop with Ctrl+C.
+See [local operation and recovery](operations.md#folio-workbench) for alternatives.
+
+1. A fresh book shows six shares of fictional LUMA, USD 999 settled, USD 407
+   unsettled and USD 2,018 equity. Inspect a bid candle, change the interval
+   or switch to a line. **Trades** toggles fills and the protective stop.
+2. Select **Buy** and enter four shares. **Review order** shows the ask of
+   USD 102.01, the USD 1 fee and a total debit of USD 409.04. Cancel to leave
+   the book unchanged. **Confirm buy** commits the reviewed order. **Reduce**
+   and **Close** only prepare sell tickets. A new position requires a stop.
+3. Select **Orders** and view event 50. Replay shows the ten-share entry,
+   its quote, fee, protection and balance changes. Expand **Saved receipt**
+   for the recorded inputs. Drag the timeline or step through events. Select
+   **Return to workbench** to resume editing.
+4. To reproduce the [P1 checkpoints](../project/tasks.md#synthetic-ledger-scope),
+   start with the untouched book. Use **Next quote** five times, then
+   **Settle cash**. The old bid remains visible for valuation. The next quote
+   gaps below the stop and exits the remaining shares. Continue to the next
+   settlement to see USD 1,969 in settled cash. Advancing the synthetic clock
+   records events, while replay only reads them.
+
+To run the browser checks after building, use `npm --prefix web test`. The
+suite uses isolated temporary books and a loopback server per test. Set
+`FOLIO_CHROMIUM` to a local Chrome or Chromium executable if needed. The
+runner defaults to `/usr/bin/chromium` when available or Playwright's installed
+Chromium. `FOLIO_PYTHON` can select an absolute path to a configured interpreter.
+The research commands and Python verification run independently of this build.
 
 ## Diagnostic CLI
 

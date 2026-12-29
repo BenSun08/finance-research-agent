@@ -358,7 +358,8 @@ the implementation. Hand-calculation checks do not close these evidence gates.
 
 ## Folio synthetic profile
 
-`folio-synthetic-v1` is internal to the [offline proof](../guides/quickstart.md#folio-synthetic-ledger).
+`folio-synthetic-v1` is internal to the [offline proof](../guides/quickstart.md#folio-synthetic-ledger)
+and [local workbench](../guides/quickstart.md#folio-workbench).
 It models one synthetic common stock and one long-only USD cash book. The
 [typed inputs](../../src/finance_research_agent/folio/models.py) supply confirmed
 instructions, an explicit fee per fill, slippage in basis points, absolute USD
@@ -393,6 +394,32 @@ actions, provider feeds and public `trading.v1` commands remain outside this pro
   rejected by the simulator retain their receipt without advancing the balance
   or quote sequence. Use a new ID for a corrected action or a missed observation.
   Invalid input, integrity failures and storage errors produce no new record.
+
+### Synthetic workbench transport
+
+The [local service](../../src/finance_research_agent/folio/server.py) implements
+the [Folio transport](#folio-web-transport) for one fictional instrument and
+one trusted local user. The root page establishes an HttpOnly, SameSite=Strict
+session for this process. Require the exact loopback host and port, local peer,
+session and same-origin requests. WebSockets and commands require an explicit
+matching origin. Commands require JSON, `X-Folio-Request: 1` and at most 2,048
+bytes. The client cannot supply quotes, balances, timestamps or actor claims.
+
+| Local operation | Result and preconditions |
+| --- | --- |
+| `GET /api/frame` | Verified account, current receipt, quote status, chronological event points and the next available clock action. Add `?at=N` for a read-only prefix ending at receipt N with no next action. |
+| `POST /api/preview` | Validate the balance version, side, positive integer quantity and decimal stop string for buys. Sample the displayed spread at the same simulated instant with the next quote sequence. Return the projection, fee-inclusive total and server-issued command ID. No journal append. |
+| `POST /api/confirm` | Accept only the reviewed ID and the explicit decision `CONFIRM`. Recheck version and capacity. A new submission uses the frozen command. A repeated ID returns the original receipt even after restart. |
+| `POST /api/advance` | A unique step ID and expected version advance one observation or settlement. Existing protection can trigger. A carried bid cannot price a ticket. |
+| `GET /api/receipts/{command_id}` | Return the saved outcome. Resolve uncertain submissions by ID without resending the action. |
+| `WS /api/updates` | Send the verified head cursor, balance version, quote and health at connection and about every two seconds. Close on incoming application messages. |
+
+Unconfirmed reviews expire after 120 seconds of monotonic time, process
+restart or eviction from the 128-entry cache. Reject invalid inputs with 422,
+untrusted requests with 403, missing receipts or frames with 404 and stale or
+expired reviews with 409. A storage or integrity failure blocks the affected
+view and commands. Only a verified current frame and healthy stream enable
+submission. Reconnection preserves the selected historical cutoff.
 
 ## Current implementation profile
 

@@ -1,7 +1,7 @@
 # Operations and Release Evidence
 
-This document owns operational procedures for the current research profile.
-Target simulated-account operations will be added only as they are implemented;
+This document owns operational procedures for the current research profile
+and the [synthetic Folio workbench](#folio-workbench). For planned capabilities
 see [tasks](../project/tasks.md). Use [quickstart](quickstart.md#product-a-stdio-server) for
 installation and process configuration and [contracts](../design/contracts.md) for behavior.
 
@@ -58,6 +58,29 @@ compatible changes without overwriting others. Use [change control](../project/c
 for consequential actions. Keep [release evidence](#exact-head-github-evidence)
 separate from local tests and a PR's merge checks.
 
+## Folio workbench
+
+Use the [checkout launch commands](quickstart.md#folio-workbench). Keep a single
+service on the local machine. Use `--port` for another unprivileged port. Do
+not proxy or publish it. The web process has no provider credentials to load,
+no background quote feed and no schedule. Closing a tab leaves the process
+running. Stopping the process leaves committed receipts on disk.
+
+- Keep the data directory private to the owner (mode `0700`, database `0600`)
+  and outside the built assets. Use `--data-dir local-data/folio-second` for
+  a new synthetic book. Choose a fresh path to repeat the example or when
+  the 256-event limit makes a book read-only. Keep the original for replay.
+- On disconnect, wait for **Connected**. A missed reply is resolved by looking
+  up the saved command ID in the same tab. Use **Check again** if needed.
+  Check **Activity** and the saved receipt before starting a new ticket.
+  A service restart expires unconfirmed reviews. Reload the page if the local
+  session changes and review any new order explicitly.
+- If verification fails, stop the service and preserve the directory. Check
+  permissions, available disk space and the selected book. Never overwrite
+  an unverifiable journal to reinitialize it. To roll back, stop the service,
+  preserve the database and use the previous checkout with its matching
+  dependencies. The research CLI and stdio service require no web assets.
+
 ## Saved task prompt
 
 Status: PAUSED. This retained prompt applies only to the existing research skill.
@@ -99,6 +122,11 @@ requirements, installs this project without resolving a second dependency set,
 and checks that exporting the lock reproduces `requirements.lock`. GitHub grants
 the job `contents: read` only. CI uses temporary private data/configuration
 roots and clears the Alpaca and OpenAI credential variables.
+
+The Python 3.12 job also uses Node.js 24 to install the locked client, type
+check it, build it and run the [Folio browser checks](quickstart.md#folio-workbench)
+with the runner's Chrome or Chromium. These checks exercise a local synthetic
+service and leave the closed release check IDs unchanged.
 
 The receipt collector accepts a check only when the exact requested source
 commit has one completed `verify` matrix job for every declared Python version

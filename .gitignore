@@ -58,3 +58,9 @@ model-outputs/
 
 # Default local research store (may contain personal or licensed inputs)
 /data/
+
+# Local Folio web build and browser checks
+/web/node_modules/
+/web/test-results/
+/web/playwright-report/
+folio-synthetic-v1.sqlite3*

@@ -243,7 +243,9 @@ def test_private_tree_rejects_open_root_child_and_config_file_modes(tmp_path: Pa
     data_root.chmod(0o700)
 
     config_root = data_root / "config"
-    config_root.mkdir(mode=0o755)
+    config_root.mkdir(mode=0o700)
+    # A private umask can remove group and other permissions during mkdir.
+    config_root.chmod(0o755)
     assert not doctor._private_tree(data_root)
     config_root.chmod(0o700)
 

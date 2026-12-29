@@ -15,9 +15,10 @@ results. Preserve the [existing research build](#existing-foundation).
 Run `python3 -m scripts.dev read` for the grouped [document map](../../README.md#documentation).
 Short names still work across directories.
 
-**Folio** — P1 [synthetic ledger and replay](#synthetic-ledger-scope) complete.
-Use the [statement test](../guides/quickstart.md#folio-synthetic-ledger) to reproduce the
-checkpoints. The next independent step is a synthetic P2 workbench. See the
+**Folio** — P1 [synthetic ledger](#synthetic-ledger-scope) and P2
+[synthetic workbench](#synthetic-workbench-scope) complete. [Run the client](../guides/quickstart.md#folio-workbench)
+or reproduce the [statement](../guides/quickstart.md#folio-synthetic-ledger).
+The next independent step is P3 source and recovery validation. See the
 [Folio handoff](#folio-handoff). Keep the [seven readiness items](checklist.md#implementation-readiness)
 open until their respective evidence exists. For a specific execution task use
 `python3 -m scripts.dev read tasks T005` with its ID.
@@ -34,10 +35,9 @@ and its replay semantics still apply to the original design.
    `intraday-paper-v1` command, data and source contracts before activation.
 2. **P1 COMPLETE** The [synthetic proof](#synthetic-ledger-scope) covers the
    ledger, failure paths, statement and offline replay.
-3. **P2** Build the local dark Folio workbench in a separate module with a
-   loopback Python service, SQLite and browser updates. Include a chart, bid/ask,
-   account balances, positions, editable ticket, preview, explicit confirmation
-   and a read-only event timeline linked to ledger effects and decision evidence.
+3. **P2 COMPLETE** The [local workbench](#synthetic-workbench-scope) covers
+   the synthetic chart, balances, position controls, ticket review, explicit
+   confirmation and receipt-linked replay through a loopback service.
 4. **P3** Validate existing regular-session quote entitlements, size units,
    retention and same-feed historical recovery. Label IEX single-venue coverage.
    Use ask for buys and bid for sells. Block stale quotes (initial threshold
@@ -75,6 +75,25 @@ and process loss on either side of commit. The [model tests](../../tests/folio/t
 cover strict immutable inputs. No host, provider, UI, live monitoring or
 deployment is part of P1. T01–T10 need their own evidence.
 
+### Synthetic workbench scope
+
+P2 uses the P1 ledger and the [local transport](../design/contracts.md#synthetic-workbench-transport)
+from a checkout. The [sample book](../../src/finance_research_agent/folio/tape.py)
+adds chart observations around P1's entry and reduction. Each fresh book opens
+at event 170 with six shares and USD 2,018 equity. The optional browser client
+in `web/` uses React, TypeScript and Lightweight Charts. FastAPI serves the
+built client and verified projections from the private SQLite journal.
+
+The [service tests](../../tests/folio/test_workbench.py) cover historical
+cutoffs, replay after restart, no-effect previews, version races, idempotent
+submissions, settlement and the gap stop. The [transport tests](../../tests/folio/test_local_api.py)
+cover local sessions, invalid requests, read-only sockets and storage failures.
+The Chromium scenarios in `web/tests/` use isolated loopback books for the
+ticket, position controls, recovery, replay and narrow layouts. See the
+[verification commands](../guides/quickstart.md#folio-workbench). Local Linux
+checks leave macOS operation, production feeds, continuous protection, policy
+controls and Work integration open.
+
 ## Current delivery
 
 | ID | Task | Status | Scope and evidence |
@@ -102,6 +121,7 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Scenarios, failure evaluation, offline CI, doctor and release evidence machinery | IMPLEMENTED | [release gates](../../src/finance_research_agent/evaluation/release_gates.py), [CI](../../.github/workflows/ci.yml); baseline includes release-readiness merge `e5df43c` and CI fix `aa3fb0d` |
 | Full-source research conformance | DEFERRED | Existing readiness model requires separately approved source scope |
 | Synthetic Folio ledger and offline replay | IMPLEMENTED | [P1 evidence](#synthetic-ledger-scope) |
+| Local synthetic Folio browser workbench | IMPLEMENTED | [P2 evidence](#synthetic-workbench-scope) |
 | Actual Work integration, six-role loop, production simulator and dashboard | NOT_STARTED | No production implementation established in D0 |
 | Installed-host checks, live smoke and personal elapsed-day graduation | NOT_ESTABLISHED_HERE | Require their own verified/operator evidence; local checks do not substitute |
 
@@ -110,11 +130,11 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Work | Status | Decision or next step |
 | --- | --- | --- |
 | [Client architecture](../design/plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](../design/spec.md#fr-08-dashboard-and-controls) and the [transport contract](../design/contracts.md#folio-web-transport). |
-| Browser implementation | NOT_STARTED | Use P1 as the synthetic reference. Validate the selected libraries, local API and browser behavior against T076–T080. |
+| Synthetic browser implementation | COMPLETE | [P2 scope](#synthetic-workbench-scope) with a manually advanced clock and isolated SQLite book. |
+| Production dashboard | NOT_STARTED | T076–T080 require the full lifecycle, policy controls and local target evidence. |
 | Native desktop package | DEFERRED | Revisit Tauri 2 after the web client is usable and a native requirement is identified. |
 
-Use synthetic inputs for the initial browser proof. T076–T080 cover integration
-with the full portfolio lifecycle. Keep the research CLI and MCP independent of
+Keep the research CLI and MCP independent of
 a frontend build. The seven [implementation gates](checklist.md#implementation-readiness)
 remain open.
 

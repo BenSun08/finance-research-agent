@@ -156,3 +156,19 @@ jobs:
 
       - name: Check diff whitespace
         run: git diff --check HEAD^ HEAD
+
+      - name: Set up Node.js for Folio
+        if: matrix.python-version == '3.12'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check synthetic Folio workbench
+        if: matrix.python-version == '3.12'
+        run: |
+          npm --prefix web ci --ignore-scripts --no-fund --no-audit
+          npm --prefix web run build
+          export FOLIO_PYTHON="$(command -v python)"
+          export FOLIO_CHROMIUM="$(command -v google-chrome || command -v chromium)"
+          test -x "$FOLIO_CHROMIUM"
+          npm --prefix web test
