@@ -5,6 +5,51 @@ This is the sole work-status record. [Spec](spec.md) defines requirements;
 Statuses: COMPLETE, IN_PROGRESS, NOT_STARTED, BLOCKED or DEFERRED. Approved
 design is not evidence of implemented behavior.
 
+## Handoff
+
+**Repository setup** — the [development commands](quickstart.md#offline-checks)
+and [delivery procedure](operations.md#development-and-delivery) are available.
+A fresh Python 3.12 checkout installed the hash-locked environment and passed
+the temporary wheel installation test. See the PR for revision-specific CI
+results. Preserve the [existing research build](#existing-foundation).
+
+**Next product work** — [Folio handoff](#folio-handoff) in a separate change.
+No trading code, live provider calls, installed Work checks or schedule changes
+are part of repository setup. Keep the [seven readiness items](checklist.md#implementation-readiness)
+open until their respective evidence exists. For a specific execution task use
+`python3 -m scripts.dev read tasks T005` with its ID.
+
+## Folio handoff
+
+Status: NOT_STARTED. The selected direction adds an interactive intraday simulation
+profile to the existing research project. This entry records the next work and
+unresolved dependencies. The [daily profile](spec.md#fr-06-simulated-execution-and-accounting)
+and its replay semantics still apply to the original design.
+
+1. **P0** Reconcile the requested `intraday-paper-v1` profile with FR-02, FR-05,
+   FR-06 and FR-08, the [command boundary](contracts.md#target-command-and-query-contracts),
+   data model and implementation gates. Keep research interfaces and historical
+   versions intact. Record the scope and evidence needed for each independent slice.
+2. **P1** Prove the reusable local ledger and offline replay first with synthetic
+   data, automated tests and a transaction statement. With USD 2,000, zero slippage
+   and USD 1 per fill, buy 10 at 100 with a 95 protective stop. Reduce by 4 at 102.
+   Expect 999 settled, 407 unsettled, 6 shares protected, 6.60 realized gain,
+   equity 2,018 and 1,406 available after T+1. Exercise replay, duplicates,
+   stale prices, simultaneous stops and recovery before claiming correctness.
+3. **P2** Build the local dark Folio workbench in a separate module with a
+   loopback Python service, SQLite and browser updates. Include a chart, bid/ask,
+   account balances, positions, editable ticket, preview, explicit confirmation
+   and a read-only event timeline linked to ledger effects and decision evidence.
+4. **P3** Validate existing regular-session quote entitlements, size units,
+   retention and same-feed historical recovery. Label IEX single-venue coverage.
+   Use ask for buys and bid for sells. Block stale quotes (initial threshold
+   five seconds). Continue stop monitoring while the local service runs. After
+   downtime, reconcile missing quotes before resuming affected operations.
+5. **P4** Verify Work separately. Preserve original advice and user edits,
+   including the example of reducing a five-share suggestion to four. Manual
+   actions and adopted suggestions share risk checks and human confirmation.
+   Only previously confirmed protection can trigger unattended. Exclude real trades.
+
 ## Current delivery
 
 | ID | Task | Status | Scope and evidence |
@@ -14,9 +59,9 @@ design is not evidence of implemented behavior.
 | D0b | Update canonical technical plan and supporting contracts | COMPLETE | Documentation-only planning on `main` from `dcd0e2b`, verified on 2026-10-23; seven canonical documents updated, accepted decisions/current profile preserved, full offline suite and local checks passed; all seven implementation-readiness gates remain open |
 | D0c | Decompose the accepted plan into executable tasks | COMPLETE | Documentation-only task generation on 2026-11-09 from `cb5f420`; five specification scenarios mapped to a dependency-ordered checklist with scoped gates and acceptance criteria; no implementation task executed |
 
-D0 contains no production implementation. Existing source, schemas, runtime
-skills, workflow, prompts, dependencies and package version must remain unchanged.
-The user has confirmed D0; there is no additional documentation approval gate.
+D0 contained no production implementation and preserved source, schemas, runtime
+skills, workflow, prompts, dependencies and package version. Later work follows
+[change control](constitution.md#change-control) for its own scope.
 
 ## Existing foundation
 
@@ -106,10 +151,10 @@ siblings on different files; it does not mean prerequisites may be bypassed.
 Parallel workers return evidence to one integrator for updates to this shared
 status file. Every record/operation extension must update its generated schema
 and consumer checks before activation, including later control/query operations.
-Each later story requires its own bounded scope approval and relevant source,
-calendar, policy and host evidence. A missing external prerequisite is recorded
-as BLOCKED in this document; a new approved scope or source choice is required
-before dependent work proceeds. Do not mark a broad checklist gate complete from
+Each later story needs authorization covering its scope and relevant source,
+calendar, policy and host evidence. Reuse applicable prior approval. Record
+a missing external prerequisite as BLOCKED here. Resolve it or obtain approval
+for a changed scope or source before dependent work proceeds. Do not mark a broad checklist gate complete from
 narrow synthetic evidence. Mark a task complete only with the observable result,
 tests/evidence and scope disposition recorded here.
 

@@ -12,10 +12,14 @@ interface. Work integration, the six-role decision loop, simulated accounts and
 a dashboard are approved design work, not available features yet. There is no
 real-money trading or brokerage integration.
 
-Start with the [quickstart](docs/quickstart.md) to install and check the existing
-build. See [tasks](docs/tasks.md) for implemented foundations, current work and
-completion evidence. The next stage is a bounded Work/data feasibility check,
-followed by a reviewed end-to-end simulated-trading slice.
+## Start here
+
+- **Run the research tools** using the [quickstart](docs/quickstart.md#install-the-current-build)
+  and [diagnostic CLI](docs/quickstart.md#diagnostic-cli).
+- **Contribute a change** using [AGENTS.md](AGENTS.md), the [current handoff](docs/tasks.md#handoff)
+  and [development commands](docs/quickstart.md#offline-checks).
+- **Resume design work** from the [implementation inventory](docs/tasks.md#existing-foundation)
+  and [open evidence gates](docs/research.md#remaining-gate-evidence).
 
 ## Documentation
 

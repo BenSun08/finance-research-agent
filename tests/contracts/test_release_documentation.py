@@ -1,28 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from shutil import copytree
 
 from scripts.check_docs_examples import validate_documentation, validate_product_a_contracts
-
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def _copy_docs_root(root: Path) -> Path:
-    copytree(ROOT / "skills", root / "skills")
-    copytree(ROOT / "docs", root / "docs")
-    copytree(ROOT / "src", root / "src")
-    copytree(ROOT / "config", root / "config")
-    copytree(ROOT / ".github", root / ".github")
-    (root / "AGENTS.md").write_text((ROOT / "AGENTS.md").read_text())
-    (root / "pyproject.toml").write_text((ROOT / "pyproject.toml").read_text())
-    copytree(ROOT / "tests/agent", root / "tests/agent")
-    (root / "README.md").write_text((ROOT / "README.md").read_text())
-    return root
+from tests.support.documentation import copy_docs_root
 
 
 def test_release_readiness_documentation_is_required(tmp_path: Path) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     release_readiness = root / "docs/operations.md"
     release_readiness.unlink()
 
@@ -32,14 +17,14 @@ def test_release_readiness_documentation_is_required(tmp_path: Path) -> None:
 
 
 def test_parallel_plan_copy_is_rejected(tmp_path: Path) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     (root / "docs/plan-v2.md").write_text("# Competing plan\n")
 
     assert "noncanonical documentation: docs/plan-v2.md" in validate_documentation(root)
 
 
 def test_operation_names_are_forbidden_only_in_saved_task_prompt(tmp_path: Path) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     operations = root / "docs/operations.md"
     operations.write_text(operations.read_text() + "\n## Diagnostic reference\nget_system_status\n")
     assert validate_documentation(root) == ()
@@ -56,7 +41,7 @@ def test_operation_names_are_forbidden_only_in_saved_task_prompt(tmp_path: Path)
 
 
 def test_release_readiness_documentation_protects_operational_facts(tmp_path: Path) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     release_readiness = root / "docs/operations.md"
     assert validate_documentation(root) == ()
 
@@ -73,7 +58,7 @@ def test_release_readiness_documentation_protects_operational_facts(tmp_path: Pa
 def test_product_a_example_validation_rejects_unreviewed_symbols_and_personal_rationales(
     tmp_path: Path,
 ) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     watchlist = root / "config/examples/watchlist.yaml"
     watchlist.write_text(
         watchlist.read_text(encoding="utf-8")
@@ -92,7 +77,7 @@ def test_product_a_example_validation_rejects_unreviewed_symbols_and_personal_ra
 
 
 def test_product_a_example_validation_rejects_personal_notes(tmp_path: Path) -> None:
-    root = _copy_docs_root(tmp_path)
+    root = copy_docs_root(tmp_path)
     watchlist = root / "config/examples/watchlist.yaml"
     watchlist.write_text(
         watchlist.read_text(encoding="utf-8").replace(
@@ -105,3 +90,13 @@ def test_product_a_example_validation_rejects_personal_notes(tmp_path: Path) -> 
     errors = validate_product_a_contracts(root)
 
     assert any("example notes" in error and "de-identified" in error for error in errors)
+
+
+def test_scoped_agent_guidance_cannot_drift_from_the_docs(tmp_path: Path) -> None:
+    root = copy_docs_root(tmp_path)
+    source = root / "src/AGENTS.md"
+    source.write_text(source.read_text() + "\n[Broken](../docs/tasks.md#unknown)\n")
+    (root / "tests/AGENTS.md").unlink()
+    errors = validate_documentation(root)
+    assert "missing internal heading: ../docs/tasks.md#unknown" in errors
+    assert "missing documentation: tests/AGENTS.md" in errors

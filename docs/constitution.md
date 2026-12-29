@@ -1,8 +1,8 @@
 # Project Constitution
 
 Status: approved redesign, 2026-10-14. This is the sole current governance
-document. The present delivery is documentation consolidation; implementation
-status and authorization are recorded in [tasks](tasks.md).
+document. [Tasks](tasks.md#handoff) tracks work and evidence. The user defines
+the authorized scope.
 
 ## Product and authority
 
@@ -90,13 +90,21 @@ tasks records implementation and verification; neither replaces the spec.
 
 ## Change control
 
-Classify changes as bounded or architectural. Inspect the current repository,
-present the concrete scope and verification approach, and obtain approval before
-implementation. Existing explicit approval covers its stated scope; do not ask
-again for the same action. Material scope/interface changes require an updated
-design and approval. Use the canonical documents for architectural work and
-avoid new planning documents for routine slices. Preserve approved behavior
-until a reviewed migration replaces it.
+An explicit implementation request or standing authorization covers routine
+engineering and [delivery](operations.md#development-and-delivery) within its scope.
+Inspect the repository, communicate the concrete scope and verification approach,
+then proceed. Resolve ordinary design details and recoverable failures independently.
+Keep reviews and previews read-only. Do not repeat a request for approval already given.
+
+Explain alternatives and trade-offs for architectural work. Update the relevant
+canonical design and seek approval for material scope or interface changes beyond
+the authorized outcome. Preserve the technical prerequisites of each capability.
+A blocked provider or host check only blocks work that needs its evidence.
+
+Require explicit approval for destructive operations, discarding unrelated work,
+force pushes, rewriting shared history, irreversible data changes and public releases.
+Production deployment, including automatic triggers, requires authorization for
+that project and target. Keep live probes, purchases and schedule activation opt-in.
 
 The 2026-10-14 user confirmation approves this target and documentation
 consolidation. It supersedes older research-only product direction and historical

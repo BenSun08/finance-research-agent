@@ -55,3 +55,6 @@ cache/
 diagnostics/
 model-inputs/
 model-outputs/
+
+# Default local research store (may contain personal or licensed inputs)
+/data/

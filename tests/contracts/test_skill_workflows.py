@@ -14,6 +14,7 @@ from scripts.check_docs_examples import (
     validate_skill_contracts,
     validate_workflow,
 )
+from tests.support.documentation import copy_docs_root
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -161,15 +162,7 @@ def test_navigation_and_paused_scheduling_are_derived_from_canonical_contracts()
 
 
 def test_broken_documentation_link_is_rejected(tmp_path):
-    copytree(ROOT / "skills", tmp_path / "skills")
-    copytree(ROOT / "docs", tmp_path / "docs")
-    copytree(ROOT / "src", tmp_path / "src")
-    copytree(ROOT / "config", tmp_path / "config")
-    copytree(ROOT / ".github", tmp_path / ".github")
-    (tmp_path / "AGENTS.md").write_text((ROOT / "AGENTS.md").read_text())
-    (tmp_path / "pyproject.toml").write_text((ROOT / "pyproject.toml").read_text())
-    copytree(ROOT / "tests/agent", tmp_path / "tests/agent")
-    (tmp_path / "README.md").write_text((ROOT / "README.md").read_text())
+    copy_docs_root(tmp_path)
     path = tmp_path / "skills/README.md"
     path.write_text(path.read_text() + "\n- [Missing](missing.md)\n")
     assert validate_documentation(tmp_path)
@@ -204,15 +197,7 @@ def test_skill_local_executable_script_is_rejected(tmp_path):
 
 
 def test_missing_internal_documentation_anchor_is_rejected(tmp_path):
-    copytree(ROOT / "skills", tmp_path / "skills")
-    copytree(ROOT / "docs", tmp_path / "docs")
-    copytree(ROOT / "src", tmp_path / "src")
-    copytree(ROOT / "config", tmp_path / "config")
-    copytree(ROOT / ".github", tmp_path / ".github")
-    (tmp_path / "AGENTS.md").write_text((ROOT / "AGENTS.md").read_text())
-    (tmp_path / "pyproject.toml").write_text((ROOT / "pyproject.toml").read_text())
-    copytree(ROOT / "tests/agent", tmp_path / "tests/agent")
-    (tmp_path / "README.md").write_text((ROOT / "README.md").read_text())
+    copy_docs_root(tmp_path)
     path = tmp_path / "docs/operations.md"
     path.write_text(path.read_text().replace("#product-a-stdio-server", "#missing-heading"))
     assert validate_documentation(tmp_path)
@@ -247,15 +232,7 @@ def test_static_checker_failure_branches(tmp_path, mutation):
     ],
 )
 def test_documentation_contract_drift_branches(tmp_path, target, old, new):
-    copytree(ROOT / "skills", tmp_path / "skills")
-    copytree(ROOT / "docs", tmp_path / "docs")
-    copytree(ROOT / "src", tmp_path / "src")
-    copytree(ROOT / "config", tmp_path / "config")
-    copytree(ROOT / ".github", tmp_path / ".github")
-    (tmp_path / "AGENTS.md").write_text((ROOT / "AGENTS.md").read_text())
-    (tmp_path / "pyproject.toml").write_text((ROOT / "pyproject.toml").read_text())
-    copytree(ROOT / "tests/agent", tmp_path / "tests/agent")
-    (tmp_path / "README.md").write_text((ROOT / "README.md").read_text())
+    copy_docs_root(tmp_path)
     path = tmp_path / target
     path.write_text(path.read_text().replace(old, new))
     assert validate_documentation(tmp_path)

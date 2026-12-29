@@ -289,7 +289,7 @@ def test_stdio_child_environment_blocks_external_dns_for_mcp_process(tmp_path):
     )
 
     async def scenario():
-        async with Client(parameters) as client:
+        async with Client(parameters, read_timeout_seconds=10) as client:
             tools = await client.list_tools()
             assert tuple(tool.name for tool in tools.tools) == OPERATION_NAMES
 
