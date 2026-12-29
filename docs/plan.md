@@ -1,8 +1,8 @@
 # Architecture and Migration Plan
 
-Status: canonical technical planning revision, 2026-10-23, on branch `main`,
-based on `dcd0e2b`. The product target and all fifteen clarifications are accepted.
-This revision specifies the design for review; it authorizes documentation only.
+The 2026-10-23 architecture baseline incorporates the approved product target
+and fifteen clarifications. The [Folio client stack](#folio-client-stack) is now
+selected. This update covers documentation only.
 Resolve the [research gates](research.md#implementation-gates) and review the
 concrete first implementation slice before production changes.
 Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](tasks.md).
@@ -13,8 +13,8 @@ Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](tasks.md).
 | --- | --- |
 | Language and version | Python 3.12+, package `0.5.0.dev0`; current CI covers 3.12, 3.13 and 3.14 |
 | Dependencies | Existing Pydantic 2.13.5, MCP 2.2.0, Alpaca SDK 0.44.0, PyYAML 6.0.3, bounded httpx and exchange-calendars ranges; preserve lock files |
-| Product/platform | One local user and USD simulated account on the existing macOS workstation; manually started Work reasoning, typed local Python services, later local dashboard |
-| Storage | Preserve file-based research runs. Proposed new portfolio repository uses standard-library SQLite transactions plus immutable canonical artifact bytes; no server database or ORM |
+| Product/platform | One local user and USD simulated account on macOS. Folio runs in the browser. The user starts Work separately. |
+| Storage | Preserve file-based research runs. Use SQLite for the planned simulated portfolio with immutable artifact bytes and atomic receipts. |
 | Calculation | Explicit Decimal context, whole shares, raw execution/valuation prices, versioned exchange and settlement calendars; no host-calculated authoritative numbers |
 | Scale | Known candidate pool, roughly 10–30 as a planning expectation; one active mutating portfolio cycle, six logical roles, at most one supplementary round |
 | Limits/performance | Freeze finite deadline, call, retry, payload and delegation limits before a cycle. T01 measures practical values; no invented throughput/SLA or reuse of the old premarket deadline |
@@ -60,17 +60,20 @@ operations after the host feasibility spike proves the actual connection.
 ```mermaid
 flowchart TD
     U[User starts daily cycle in Work] --> W[Work coordinator and six roles]
-    W --> T[Typed local operation boundary]
+    W --> T[Typed host adapter]
     T --> A[Application lifecycle and authorization]
     A --> E[Evidence collection and frozen research inputs]
     A --> V[Decision and portfolio risk validation]
-    V --> S[Deterministic simulator and ledger]
+    V --> S[Deterministic simulator and accounting]
     E --> D[Immutable artifacts and versioned state]
-    S --> D
+    S --> L[(SQLite paper ledger)]
     D --> Q[Replay, evaluation and as-of memory]
-    D --> UI[Local dashboard]
-    UI --> C[Versioned configuration and pause controls]
-    C --> A
+    L --> Q
+    Q --> A
+    UI[Folio Web] -->|REST queries and commands| API[FastAPI on Uvicorn]
+    API -->|Typed operations| A
+    A -->|Snapshots and committed results| API
+    API -->|REST responses and WebSocket updates| UI
 ```
 
 Work can plan research and delegate roles, but local application services decide
@@ -78,6 +81,33 @@ which operation is valid in the current lifecycle and commit all authoritative
 effects. A model call, role output, registry lookup, or UI action does not bypass
 that boundary. Generic AgentRuntime remains separate; it need not become the
 workflow engine or be replaced to support an external host.
+
+## Folio client stack
+
+**Selected for the first web client.** The current research build still runs
+through the Python CLI and MCP over stdio. This [delivery plan](tasks.md#folio-client-delivery)
+adds a browser client alongside them.
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Client | React, TypeScript, Vite | Build the local workbench, order ticket, decision views and replay timeline. |
+| Components | shadcn/ui and Tailwind CSS | Share accessible controls, focus states and the dark visual theme. |
+| Charts | TradingView Lightweight Charts | Render price bars, fill markers and stop levels from service data. The chart library supplies no market feed. |
+| Local UI state | Zustand | Keep the selected instrument, draft edits, panel state and replay cursor. |
+| Server state | TanStack Query | Cache versioned snapshots and refresh affected views on service updates. Separate live and historical query keys. |
+| Local service | FastAPI on Uvicorn | Serve built assets and the typed REST and WebSocket interfaces on loopback. |
+| Research and accounting | Python, Pydantic, SQLite, existing MCP | Reuse the research core and MCP boundary. Python owns validation and accounting. SQLite persists the simulated account. |
+
+Keep web sources in the proposed `web/` directory. Build assets locally with
+Vite and serve them from the API origin. The service owns quote subscriptions
+and protection monitoring independently of open tabs. The browser uses the
+[Folio transport contract](contracts.md#folio-web-transport) and has no direct
+access to providers, database files or MCP tools. Work integration retains its
+[separate feasibility check](research.md#rq-01-work-integration).
+
+**Later option.** Tauri 2 can wrap the same web client if native desktop
+integration becomes useful. Defer the native toolchain, packaging, permissions
+and service lifecycle review until that scope is requested.
 
 ## Alternatives and trade-offs
 
@@ -88,9 +118,12 @@ workflow engine or be replaced to support an external host.
 | Build a standalone API runtime first | Offers direct model API control but adds billing/integration work before proving the requested Work route |
 | Work plus deterministic local services | Selected; reuses available host reasoning while preserving local authority, with an explicit host-compatibility and usage-visibility gate |
 
-No dashboard framework, additional data vendor, new runtime SDK, or transport
-deployment is selected solely by this document. Those choices must satisfy the
-bounded research criteria and incremental budget.
+Plain HTML and JavaScript would reduce build tooling. React and TypeScript add
+a frontend build but let the chart, editable ticket and replay views share
+typed components. A browser-first release avoids maintaining a separate native
+UI. REST keeps command results explicit while WebSocket updates avoid repeated
+polling at the cost of reconnect and synchronization tests. Vendor access,
+dependency versions and deployment remain subject to their respective checks.
 
 ## Module responsibilities
 
@@ -169,12 +202,11 @@ arithmetic for financial values. Check supported SQLite features on startup and
 test crash/disk-full/rollback behavior on the installed runtime. Backup/restore
 uses a consistent database snapshot and verifies hashes and reconstructed state.
 
-This is a proposed adapter choice within the accepted local-storage architecture.
-Alternatives: extending multi-file research publication would require a new
-cross-file commit/recovery protocol; a server database adds deployment overhead
-for one local account. SQLite supplies a transaction boundary without an added
-Python package. It adds schema-migration/backup obligations and serializes writes;
-T05 must review those trade-offs and the bounded lock timeout before implementation.
+SQLite is selected for Folio. Extending multi-file research publication would
+require a new cross-file commit and recovery protocol. A server database adds
+deployment overhead for one local account. SQLite provides transactions through
+the Python standard library. It serializes writes and requires a migration and
+backup strategy. T05 reviews those constraints and the bounded lock timeout.
 The reasoning is supported by [Python transaction control](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)
 and [SQLite transactions](https://www.sqlite.org/transactional.html), not by an
 unperformed repository spike.

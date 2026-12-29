@@ -5,6 +5,10 @@ agent with a local simulated portfolio. The approved target combines six researc
 and decision roles in ChatGPT Work with local evidence validation, risk controls,
 simulated execution, accounting, replay and evaluation.
 
+**Folio** is the planned local web client. The [selected stack](docs/plan.md#folio-client-stack)
+pairs React and TypeScript with a FastAPI service and SQLite. A desktop wrapper
+is optional later. See the [client delivery status](docs/tasks.md#folio-client-delivery).
+
 The current build is **0.5.0.dev0**. It implements the research foundation:
 market-data normalization, regime/setup analysis, frozen evidence packets,
 validated reports, immutable storage/replay, evaluation and a typed local MCP

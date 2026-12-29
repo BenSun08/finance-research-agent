@@ -19,7 +19,7 @@ The `trading.v1` design below covers start/resume/status, evidence access,
 role/challenge submission, the one supplementary round, portfolio proposals,
 local validation, simulated processing, controls, evaluation and as-of memory.
 Its operation identifiers are proposed transport-neutral names, not registered
-MCP tools. T01 selects a proven transport/authentication route; T05 reviews and
+MCP tools. T01 verifies transport and authentication for the Work host. T05 reviews and
 generates strict schemas and consumer fixtures before activation. Reuse an
 existing operation only if its semantics fit; never reinterpret a legacy
 research publication as approval to execute a simulated order.
@@ -92,6 +92,28 @@ PAUSED_NEW_EXPOSURE, CASH_LIMIT, RISK_LIMIT, ENTRY_STOP_INVALID,
 UNRESOLVED_EVENT, DEADLINE_EXCEEDED, BUDGET_EXHAUSTED and INTEGRITY_FAILURE.
 T05 freezes the exact closed enum/schema. Reasons carry safe affected IDs and
 recovery actions, never raw exception text, secrets or model-selected file paths.
+
+### Folio web transport
+
+This target binds the [local web client](plan.md#folio-client-stack) to the
+same typed application operations as other authorized callers. The existing
+research CLI and stdio MCP interfaces remain unchanged.
+
+| Channel | Role | Failure and recovery |
+| --- | --- | --- |
+| REST reads | Return versioned snapshots, decision evidence, historical frames and command receipts. | Keep unavailable fields explicit. Read a historical frame only from stored inputs at its cutoff. |
+| REST commands | Submit validated human actions with the expected version and a command ID. A preview has no ledger effect. | Resolve a lost response by checking the original receipt. Reject stale submissions and require a fresh review. |
+| WebSocket updates | Push quotes with source and observation time, service health and versioned changes to the active view. | Ignore duplicates. On a gap or disconnect, show stale state and resynchronize from REST before enabling dependent actions. |
+
+Bind to loopback. Validate the host, origin and local session on HTTP and
+WebSocket connections and protect mutations against cross-site requests.
+Derive permissions on the server. The stream cannot submit commands or grant
+authority. Keep provider credentials and private configuration on the service.
+
+Preserve UTC timestamps, decimal strings and units at the boundary. Convert to
+chart coordinates for display only. An optimistic UI update cannot establish
+a fill, balance or risk decision. Reconnecting must never submit a draft,
+repeat an effect or move a replay cursor into the live account.
 
 ### Target policy and risk inputs
 

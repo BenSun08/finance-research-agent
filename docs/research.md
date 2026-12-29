@@ -33,8 +33,8 @@ interview. These decisions replace conflicting old product direction:
 | Known candidate pool first; discovery later | FR-01 |
 | Six roles, one bounded supplementary round, Work first | FR-03, FR-11 |
 | Agent judgment may go beyond the old two technical setup families | FR-04 |
-| User starts a cycle; validated simulation needs no per-order approval | Constitution; FR-02, FR-05 |
-| Local dashboard and durable local state; manual Work start | FR-07, FR-08 |
+| User starts the daily cycle. Validated orders in that profile need no per-order approval. | Constitution, FR-02, FR-05 |
+| [Folio web client and local service](plan.md#folio-client-stack) with durable local state and independent manual Work start | FR-07, FR-08 |
 | Forward paper evaluation, exact stored-decision replay, as-of memory | FR-09, FR-10 |
 | USD 100 incremental monthly budget; no presumed exact shared Work usage | FR-11 |
 | Reuse core; permit reviewed interface migrations; one canonical file per category | FR-12 |
@@ -50,9 +50,10 @@ invitation to fill it with an assumption.
 
 ## Technical decisions from planning
 
-All selections in this table are proposed technical design for T01–T05 review.
-They preserve the accepted product policies; [contracts](contracts.md#target-interface-boundary)
-and [data model](data-model.md#versioned-target-records) own their detailed rules.
+The table captures the daily profile's proposed design for T01–T05 review.
+Folio also selects SQLite for local storage. Transaction and recovery tests
+remain pending. The [contracts](contracts.md#target-interface-boundary)
+and [data model](data-model.md#versioned-target-records) own the detailed rules.
 
 | Question | Decision | Rationale | Alternatives considered |
 | --- | --- | --- | --- |

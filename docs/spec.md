@@ -348,11 +348,19 @@ conversation history is not required to reconstruct authoritative progress.
 
 ### FR-08 Dashboard and controls
 
-Provide a local dashboard for candidate/policy configuration, run status,
-evidence and role outputs, decisions and rejections, orders and fills, positions,
-cash/equity, evaluation, and pause controls. Each number links to its authoritative
-record. Distinguish current state, frozen historical snapshots, and unavailable
-results. The user initiates Work separately in the first release.
+Deliver Folio first as a local browser workbench. Expose candidate and policy
+configuration, run status, evidence and role outputs, decisions and rejections,
+orders and fills, positions, cash, equity, evaluation and pause controls. Link
+each number to its authoritative record. Distinguish current state, frozen
+historical snapshots and unavailable results. The user starts Work separately.
+
+The [web client](plan.md#folio-client-stack) must label simulated activity and
+show the source, time and availability of displayed quotes. Live updates must
+leave a historical replay frozen at the selected event. When the connection
+is lost, mark affected views stale and disable dependent actions until the
+service confirms current state. Closing a tab must leave service-side monitoring
+running while the local service is active. The selected interface preserves
+the execution rules of each authorized simulation profile.
 
 Pause blocks new exposure: cancel pending buys that have not yet become effective
 and reject new buys or position increases. Research, reductions, exits, protective
@@ -367,7 +375,9 @@ configuration writes; demonstrate that paused buys are blocked while valid
 reductions, exits and protection remain available. Catch-up preserves events
 before the pause took effect, and resume does not resurrect cancelled orders.
 Display the pause state and its effects on research, pending orders and protection.
-No implied dashboard launch feature or unimplemented trading status.
+Verify that reconnecting restores the current account without replaying a
+command or revealing later events in a historical frame. Do not imply that
+Folio can launch Work or that an unavailable trading capability is active.
 
 ### FR-09 Evaluation
 
