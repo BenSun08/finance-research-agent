@@ -2,11 +2,11 @@
 
 The 2026-10-23 architecture baseline incorporates the approved product target
 and fifteen clarifications. The [Folio client stack](#folio-client-stack) is now
-selected. The [synthetic ledger](tasks.md#synthetic-ledger-scope) is an isolated
+selected. The [synthetic ledger](../project/tasks.md#synthetic-ledger-scope) is an isolated
 offline implementation.
 Resolve the [research gates](research.md#implementation-gates) and review the
 concrete first implementation slice before production changes.
-Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](tasks.md).
+Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](../project/tasks.md).
 
 ## Technical context
 
@@ -42,7 +42,7 @@ Pre-research and post-design checks both pass for this documentation scope:
 | Evidence honesty | Host/source/budget gates remain open until observed; design and arithmetic checks are not simulator/release evidence |
 
 No constitutional exception is requested. The installed Spec Kit constitution
-is an unfilled template; [constitution.md](constitution.md) remains authoritative.
+is an unfilled template; [constitution.md](../project/constitution.md) remains authoritative.
 The setup script requires absent feature state, so read-only path resolution maps
 the workflow to `docs/` without creating another spec or changing the installation.
 Phase 0 desk research and Phase 1 contract design can be delivered with explicit
@@ -86,7 +86,7 @@ workflow engine or be replaced to support an external host.
 ## Folio client stack
 
 **Selected for the first web client.** The current research build still runs
-through the Python CLI and MCP over stdio. This [delivery plan](tasks.md#folio-client-delivery)
+through the Python CLI and MCP over stdio. This [delivery plan](../project/tasks.md#folio-client-delivery)
 adds a browser client alongside them.
 
 | Layer | Technology | Responsibility |
@@ -192,7 +192,7 @@ every stage. Release validation is not postponed until the final stage.
 
 ## Persistence and compatibility design
 
-The [Folio proof](../src/finance_research_agent/folio/ledger.py) isolates its private
+The [Folio proof](../../src/finance_research_agent/folio/ledger.py) isolates its private
 records, pure accounting transitions and SQLite journal from the existing
 research modules. Rechecking the bounded history on write makes a damaged
 prefix visible before another effect. It costs linear work in stored bytes per
@@ -217,7 +217,7 @@ the Python standard library. It serializes writes and requires a migration and
 backup strategy. T05 reviews those constraints and the bounded lock timeout.
 The reasoning is supported by [Python transaction control](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)
 and [SQLite transactions](https://www.sqlite.org/transactional.html).
-The [journal tests](../tests/folio/test_journal.py) cover the synthetic store.
+The [journal tests](../../tests/folio/test_journal.py) cover the synthetic store.
 The page-limit test simulates SQLite exhaustion. Installed-runtime, filesystem
 and backup checks remain open for production.
 
@@ -235,7 +235,7 @@ are projections, not a second source of account state.
 Source paths below are relative to `src/finance_research_agent/`; test paths are
 relative to the repository root. Paths are proposed additions unless described
 as existing. No files in this table are created by the planning pass. Keep
-contracts in `docs/contracts.md`;
+contracts in `docs/design/contracts.md`;
 generate executable schemas from reviewed Python models in T05/T06 rather than
 creating a competing hand-written schema now.
 
@@ -296,4 +296,4 @@ host checks require their own actual evidence.
 Future changes must test financial boundaries and failure semantics, not merely
 mirror implementation. Review preserved API consumers and version migrations
 before changing a current contract. Required source checks and operator release
-procedures are owned by [operations](operations.md).
+procedures are owned by [operations](../guides/operations.md).

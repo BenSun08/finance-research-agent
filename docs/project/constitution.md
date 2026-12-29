@@ -7,7 +7,7 @@ the authorized scope.
 ## Product and authority
 
 The product target is a local-first trading decision agent with a simulated
-portfolio lifecycle. [The specification](spec.md) owns product behavior and
+portfolio lifecycle. [The specification](../design/spec.md) owns product behavior and
 acceptance. Real-money execution and brokerage integration are outside scope.
 
 Deterministic domain and application services own financial numbers, evidence
@@ -59,22 +59,25 @@ or investment edge.
 
 ## One authority per document category
 
-The repository adapts Spec Kit's document responsibilities to one evolving
-project document per category. It does not introduce parallel feature folders,
-dated design/plan copies, or a second Spec Kit workflow installation.
+Keep one current project document per category. Group governance, status and
+readiness in `docs/project/`, product and technical decisions in `docs/design/`,
+and procedures in `docs/guides/`. This adapts Spec Kit's document responsibilities
+within the existing installation. Keep feature updates in the same documents
+so readers can follow a topic across releases. Transfer effective content before
+retiring a file and use Git history for earlier versions.
 
 | Document | Sole responsibility | Read when |
 | --- | --- | --- |
 | [constitution.md](constitution.md) | Enduring authority and governance | Changing policy or resolving ownership |
-| [spec.md](spec.md) | Goals, scope, behavior, requirements, acceptance | Deciding what the product must do |
-| [plan.md](plan.md) | Architecture, technical decisions, migration sequence | Designing or sequencing implementation |
 | [tasks.md](tasks.md) | Work status, dependencies, completion evidence | Starting or handing off work |
-| [research.md](research.md) | Source findings, unresolved decisions, migration provenance | Investigating feasibility or historical decisions |
-| [data-model.md](data-model.md) | Entities, relationships, lifecycle semantics | Changing persisted or exchanged data |
-| [contracts.md](contracts.md) | Interfaces, invariants, current compatibility profiles | Changing APIs, calculations, validation, or replay |
-| [quickstart.md](quickstart.md) | Supported setup and first local checks | Installing or trying the current build |
 | [checklist.md](checklist.md) | Requirement-quality and implementation-readiness review | Deciding whether a scope is ready to implement |
-| [operations.md](operations.md) | Recovery, diagnostics, release evidence, operator procedures | Running, recovering, or evaluating the system |
+| [spec.md](../design/spec.md) | Goals, scope, behavior, requirements, acceptance | Deciding what the product must do |
+| [plan.md](../design/plan.md) | Architecture, technical decisions, migration sequence | Designing or sequencing implementation |
+| [research.md](../design/research.md) | Source findings, unresolved decisions, migration provenance | Investigating feasibility or historical decisions |
+| [data-model.md](../design/data-model.md) | Entities, relationships, lifecycle semantics | Changing persisted or exchanged data |
+| [contracts.md](../design/contracts.md) | Interfaces, invariants, current compatibility profiles | Changing APIs, calculations, validation, or replay |
+| [quickstart.md](../guides/quickstart.md) | Supported setup and first local checks | Installing or trying the current build |
+| [operations.md](../guides/operations.md) | Recovery, diagnostics, release evidence, operator procedures | Running, recovering, or evaluating the system |
 
 README introduces and routes readers. AGENTS contains engineering instructions
 and reading triggers. Neither creates competing product policy. Generated
@@ -82,16 +85,16 @@ schemas, executable configuration examples, prompts, templates, runtime skills,
 and workflow manifests remain functional artifacts with their own typed
 responsibilities; they are not extra specifications or implementation plans.
 
-Update the owning document in place and link to it elsewhere. Retire superseded
-documents after transferring still-effective content; use Git for old versions,
-not an archive folder. Add a category only for a distinct durable responsibility,
-with an explicit entry here. A checklist assesses requirement quality, while
-tasks records implementation and verification; neither replaces the spec.
+Update the owning document in place and link to it elsewhere. Add a category
+only for a distinct durable responsibility. Register it here, in the
+[README index](../../README.md#documentation) and in `DOCUMENTS` in the
+[development helper](../../scripts/dev.py). The documentation check validates
+the index, links, canonical paths and duplicate project filenames in Git.
 
 ## Change control
 
 An explicit implementation request or standing authorization covers routine
-engineering and [delivery](operations.md#development-and-delivery) within its scope.
+engineering and [delivery](../guides/operations.md#development-and-delivery) within its scope.
 Inspect the repository, communicate the concrete scope and verification approach,
 then proceed. Resolve ordinary design details and recoverable failures independently.
 Keep reviews and previews read-only. Do not repeat a request for approval already given.

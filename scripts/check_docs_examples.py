@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -23,6 +24,11 @@ from finance_research_agent.application.skill_contracts import (
     parse_skill_bytes,
     validate_workflow_bytes,
 )
+
+if __package__:
+    from .dev import DOCUMENTS, git
+else:
+    from dev import DOCUMENTS, git
 
 _REVIEWED_EXAMPLE_SYMBOLS = frozenset(
     {
@@ -185,8 +191,32 @@ def _documentation_section(text: str, heading: str) -> str:
     return re.split(rf"^#{{1,{level}}} ", rest, maxsplit=1, flags=re.MULTILINE)[0]
 
 
+def _project_documents(root: Path) -> set[Path]:
+    """Include misplaced owners in Git, without scanning ignored local data."""
+    found = set((root / "docs").rglob("*.md", case_sensitive=False))
+    if (root / ".git").exists():
+        names = git(
+            root,
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--",
+            ":(icase)*.md",
+        )
+        for item in names.split(b"\0"):
+            path = Path(os.fsdecode(item))
+            if path.stem.casefold() in DOCUMENTS and (root / path).is_file():
+                found.add(root / path)
+    return found
+
+
 def validate_documentation(root: Path) -> tuple[str, ...]:
     errors = []
+    owners = {root / relative for relative in DOCUMENTS.values()}
+    for path in sorted(_project_documents(root) - owners):
+        errors.append(f"noncanonical documentation: {path.relative_to(root)}")
     documents = (
         root / "README.md",
         root / "skills/README.md",
@@ -194,31 +224,23 @@ def validate_documentation(root: Path) -> tuple[str, ...]:
         root / "src/AGENTS.md",
         root / "tests/AGENTS.md",
         root / ".github/pull_request_template.md",
-        *(
-            root / "docs" / name
-            for name in (
-                "constitution.md",
-                "spec.md",
-                "plan.md",
-                "tasks.md",
-                "research.md",
-                "data-model.md",
-                "contracts.md",
-                "quickstart.md",
-                "checklist.md",
-                "operations.md",
-            )
-        ),
+        *sorted(owners),
     )
-    for path in sorted((root / "docs").rglob("*.md")):
-        if path not in documents:
-            errors.append(f"noncanonical documentation: {path.relative_to(root)}")
+    contents = {}
     for path in documents:
-        if not path.is_file():
+        try:
+            _regular_confined(root, path)
+        except (OSError, ValueError):
             errors.append(f"missing documentation: {path.relative_to(root)}")
             continue
         text = path.read_text(encoding="utf-8")
-        for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
+        contents[path] = text
+        targets = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
+        if path == root / "README.md":
+            linked = {root / target.partition("#")[0] for target in targets}
+            for missing in sorted(owners - linked):
+                errors.append(f"unlisted documentation: {missing.relative_to(root)}")
+        for target in targets:
             if target.startswith(("https://", "http://")):
                 continue
             link_path, _, anchor = target.partition("#")
@@ -238,16 +260,13 @@ def validate_documentation(root: Path) -> tuple[str, ...]:
                 if anchor not in anchors:
                     errors.append(f"missing internal heading: {target}")
     index = root / "skills/README.md"
-    if index.is_file() and any(
-        line and not line.startswith(("# ", "- ["))
-        for line in index.read_text(encoding="utf-8").splitlines()
+    if index in contents and any(
+        line and not line.startswith(("# ", "- [")) for line in contents[index].splitlines()
     ):
         errors.append("skills README must be a link index only")
-    architecture = root / "docs/contracts.md"
-    if architecture.is_file():
-        text = _documentation_section(
-            architecture.read_text(encoding="utf-8"), "### Current authority hierarchy"
-        )
+    architecture = root / DOCUMENTS["contracts"]
+    if architecture in contents:
+        text = _documentation_section(contents[architecture], "### Current authority hierarchy")
         authorities = (
             "Approved Product A specification",
             "Python typed domain",
@@ -264,9 +283,9 @@ def validate_documentation(root: Path) -> tuple[str, ...]:
             errors.append("architecture must state the canonical authority hierarchy in order")
         if "does not rewrite history" not in text:
             errors.append("architecture must preserve frozen historical authority")
-    schedule = root / "docs/operations.md"
-    if schedule.is_file():
-        text = _documentation_section(schedule.read_text(encoding="utf-8"), "## Saved task prompt")
+    operations = root / DOCUMENTS["operations"]
+    if operations in contents:
+        text = _documentation_section(contents[operations], "## Saved task prompt")
         for required in (
             "PAUSED",
             "premarket-research",
@@ -279,9 +298,7 @@ def validate_documentation(root: Path) -> tuple[str, ...]:
                 errors.append(f"schedule documentation missing {required}")
         if any(name in text for name in OPERATION_NAMES):
             errors.append("saved scheduling prompt must not duplicate MCP operation order")
-    release = root / "docs/operations.md"
-    if release.is_file():
-        text = release.read_text(encoding="utf-8")
+        text = contents[operations]
         release_facts = (
             ("Schedule activation remains PAUSED.", "PAUSED schedule state"),
             ("The local doctor does not call a provider.", "provider-free local doctor"),

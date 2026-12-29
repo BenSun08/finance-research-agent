@@ -1,20 +1,22 @@
 # Tasks and Completion Evidence
 
-This is the sole work-status record. [Spec](spec.md) defines requirements;
-[plan](plan.md) defines sequence; [checklist](checklist.md) assesses readiness.
+This is the sole work-status record. [Spec](../design/spec.md) defines requirements;
+[plan](../design/plan.md) defines sequence; [checklist](checklist.md) assesses readiness.
 Statuses: COMPLETE, IN_PROGRESS, NOT_STARTED, BLOCKED or DEFERRED. Approved
 design is not evidence of implemented behavior.
 
 ## Handoff
 
-**Repository setup** — the [development commands](quickstart.md#offline-checks)
-and [delivery procedure](operations.md#development-and-delivery) are available.
+**Repository setup** — the [development commands](../guides/quickstart.md#offline-checks)
+and [delivery procedure](../guides/operations.md#development-and-delivery) are available.
 A fresh Python 3.12 checkout installed the hash-locked environment and passed
 the temporary wheel installation test. See the PR for revision-specific CI
 results. Preserve the [existing research build](#existing-foundation).
+Run `python3 -m scripts.dev read` for the grouped [document map](../../README.md#documentation).
+Short names still work across directories.
 
 **Folio** — P1 [synthetic ledger and replay](#synthetic-ledger-scope) complete.
-Use the [statement test](quickstart.md#folio-synthetic-ledger) to reproduce the
+Use the [statement test](../guides/quickstart.md#folio-synthetic-ledger) to reproduce the
 checkpoints. The next independent step is a synthetic P2 workbench. See the
 [Folio handoff](#folio-handoff). Keep the [seven readiness items](checklist.md#implementation-readiness)
 open until their respective evidence exists. For a specific execution task use
@@ -24,10 +26,10 @@ open until their respective evidence exists. For a specific execution task use
 
 Status: IN_PROGRESS. The selected direction adds an interactive intraday simulation
 profile to the existing research project. This entry records the next work and
-unresolved dependencies. The [daily profile](spec.md#fr-06-simulated-execution-and-accounting)
+unresolved dependencies. The [daily profile](../design/spec.md#fr-06-simulated-execution-and-accounting)
 and its replay semantics still apply to the original design.
 
-1. **P0** The [intraday scope](spec.md#folio-intraday-scope) now distinguishes
+1. **P0** The [intraday scope](../design/spec.md#folio-intraday-scope) now distinguishes
    the synthetic profile from daily processing. Review the production
    `intraday-paper-v1` command, data and source contracts before activation.
 2. **P1 COMPLETE** The [synthetic proof](#synthetic-ledger-scope) covers the
@@ -48,10 +50,10 @@ and its replay semantics still apply to the original design.
 
 ### Synthetic ledger scope
 
-P1 is a standalone change from `4965bcb` for the [synthetic profile](contracts.md#folio-synthetic-profile).
-The [fixture](../tests/folio/synthetic.py) uses USD 2,000, zero slippage, USD 1
+P1 is a standalone change from `4965bcb` for the [synthetic profile](../design/contracts.md#folio-synthetic-profile).
+The [fixture](../../tests/folio/synthetic.py) uses USD 2,000, zero slippage, USD 1
 per fill, USD 2,000 maximum exposure, USD 150 stop risk and five-second quote
-freshness. The [statement](../tests/folio/test_statement.py) checked each row
+freshness. The [statement](../../tests/folio/test_statement.py) checked each row
 against hand calculations and byte-for-byte replay after reopening SQLite.
 
 | Synthetic checkpoint | Settled | Unsettled | Shares | Cost | Realized | Equity |
@@ -63,13 +65,13 @@ against hand calculations and byte-for-byte replay after reopening SQLite.
 | Bid gaps to 94, stop exits 6 | 1,406 | 563 | 0 | 0 | −31 | 1,969 |
 | Final T+1 | 1,969 | 0 | 0 | 0 | −31 | 1,969 |
 
-The [ledger tests](../tests/folio/test_ledger.py) cover weighted costs,
+The [ledger tests](../../tests/folio/test_ledger.py) cover weighted costs,
 cash and risk rejections, stale quotes and simultaneous stops. An independent
-[integer and fraction calculation](../tests/folio/test_reference.py) checks
+[integer and fraction calculation](../../tests/folio/test_reference.py) checks
 5,000 fills and 100 settlements in seeded synthetic books. The
-[journal tests](../tests/folio/test_journal.py) cover competing writers,
+[journal tests](../../tests/folio/test_journal.py) cover competing writers,
 duplicates, missed protection before settlement, corruption, page exhaustion
-and process loss on either side of commit. The [model tests](../tests/folio/test_models.py)
+and process loss on either side of commit. The [model tests](../../tests/folio/test_models.py)
 cover strict immutable inputs. No host, provider, UI, live monitoring or
 deployment is part of P1. T01–T10 need their own evidence.
 
@@ -93,11 +95,11 @@ current CI, installed-host, live-source or personal-graduation claim.
 
 | Area | Implementation status | Evidence |
 | --- | --- | --- |
-| Provider-neutral model/tool/registry and bounded runtime | IMPLEMENTED | [agent exports](../src/finance_research_agent/agent/__init__.py), [runtime tests](../tests/agent/test_runtime.py) |
-| Deterministic market/regime/setup/scoring/sizing and evidence validation | IMPLEMENTED | [domain models](../src/finance_research_agent/domain/models.py), [validation](../src/finance_research_agent/domain/validation.py), compatibility profile |
-| Frozen preparation, storage/publication/replay and telemetry | IMPLEMENTED | [preparation](../src/finance_research_agent/application/premarket_preparation.py), [repository](../src/finance_research_agent/adapters/filesystem.py), [replay](../src/finance_research_agent/application/replay_service.py) |
-| Typed local MCP operations and three bounded skills | IMPLEMENTED | [operations](../src/finance_research_agent/application/operations.py), [skill index](../skills/README.md) |
-| Scenarios, failure evaluation, offline CI, doctor and release evidence machinery | IMPLEMENTED | [release gates](../src/finance_research_agent/evaluation/release_gates.py), [CI](../.github/workflows/ci.yml); baseline includes release-readiness merge `e5df43c` and CI fix `aa3fb0d` |
+| Provider-neutral model/tool/registry and bounded runtime | IMPLEMENTED | [agent exports](../../src/finance_research_agent/agent/__init__.py), [runtime tests](../../tests/agent/test_runtime.py) |
+| Deterministic market/regime/setup/scoring/sizing and evidence validation | IMPLEMENTED | [domain models](../../src/finance_research_agent/domain/models.py), [validation](../../src/finance_research_agent/domain/validation.py), compatibility profile |
+| Frozen preparation, storage/publication/replay and telemetry | IMPLEMENTED | [preparation](../../src/finance_research_agent/application/premarket_preparation.py), [repository](../../src/finance_research_agent/adapters/filesystem.py), [replay](../../src/finance_research_agent/application/replay_service.py) |
+| Typed local MCP operations and three bounded skills | IMPLEMENTED | [operations](../../src/finance_research_agent/application/operations.py), [skill index](../../skills/README.md) |
+| Scenarios, failure evaluation, offline CI, doctor and release evidence machinery | IMPLEMENTED | [release gates](../../src/finance_research_agent/evaluation/release_gates.py), [CI](../../.github/workflows/ci.yml); baseline includes release-readiness merge `e5df43c` and CI fix `aa3fb0d` |
 | Full-source research conformance | DEFERRED | Existing readiness model requires separately approved source scope |
 | Synthetic Folio ledger and offline replay | IMPLEMENTED | [P1 evidence](#synthetic-ledger-scope) |
 | Actual Work integration, six-role loop, production simulator and dashboard | NOT_STARTED | No production implementation established in D0 |
@@ -107,7 +109,7 @@ current CI, installed-host, live-source or personal-graduation claim.
 
 | Work | Status | Decision or next step |
 | --- | --- | --- |
-| [Client architecture](plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](spec.md#fr-08-dashboard-and-controls) and the [transport contract](contracts.md#folio-web-transport). |
+| [Client architecture](../design/plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](../design/spec.md#fr-08-dashboard-and-controls) and the [transport contract](../design/contracts.md#folio-web-transport). |
 | Browser implementation | NOT_STARTED | Use P1 as the synthetic reference. Validate the selected libraries, local API and browser behavior against T076–T080. |
 | Native desktop package | DEFERRED | Revisit Tauri 2 after the web client is usable and a native requirement is identified. |
 
@@ -162,10 +164,10 @@ T01–T10 above remain milestone rollups referenced by the plan and research gat
 Three-digit T001 onward below identify the remaining executable work; none is
 complete merely because related design text or legacy code already exists.
 
-Inputs: [specification](spec.md), [plan](plan.md), [data model](data-model.md),
-[target contracts](contracts.md#target-interface-boundary),
-[research gates](research.md#remaining-gate-evidence), and
-[validation scenarios](quickstart.md#planning-validation-and-future-slice-acceptance).
+Inputs: [specification](../design/spec.md), [plan](../design/plan.md), [data model](../design/data-model.md),
+[target contracts](../design/contracts.md#target-interface-boundary),
+[research gates](../design/research.md#remaining-gate-evidence), and
+[validation scenarios](../guides/quickstart.md#planning-validation-and-future-slice-acceptance).
 The repository constitution overrides the unfilled installed Spec Kit template.
 
 ### Execution rules and story mapping
@@ -212,20 +214,20 @@ tests/evidence and scope disposition recorded here.
 
 Goal: prepare a bounded investigation in the existing Python checkout, preserving the current research build. This phase does not initialize a second project. Exit: recorded scope, baseline and isolation controls; no readiness item is closed by setup alone.
 
-- [ ] T001 Reconfirm the current commit, implemented API/schema inventory and T01–T10 status in `docs/tasks.md`; compare `src/finance_research_agent/application/operations.py`, `src/finance_research_agent/schema_export.py` and existing consumer tests with the preserved compatibility profile. (Depends on: none.)
-- [ ] T002 Record approval of the bounded T01/T02 investigation and synthetic-fixture scope in `docs/tasks.md`, including allowed host invocation, temporary files, source samples, finite deadline/call/payload limits and separately opted-in live access; an absent approval blocks its dependent action. (Depends on: T001.)
-- [ ] T003 Prepare the approved disposable harness at `/private/tmp/finance-research-trading-spike/host_probe.py` and record isolation in `docs/research.md`: owner-only empty dotenv, disposable data root, cleared provider credentials, network guard for local tests, no default-data writes or production tool registration. (Depends on: T002.)
+- [ ] T001 Reconfirm the current commit, implemented API/schema inventory and T01–T10 status in `docs/project/tasks.md`; compare `src/finance_research_agent/application/operations.py`, `src/finance_research_agent/schema_export.py` and existing consumer tests with the preserved compatibility profile. (Depends on: none.)
+- [ ] T002 Record approval of the bounded T01/T02 investigation and synthetic-fixture scope in `docs/project/tasks.md`, including allowed host invocation, temporary files, source samples, finite deadline/call/payload limits and separately opted-in live access; an absent approval blocks its dependent action. (Depends on: T001.)
+- [ ] T003 Prepare the approved disposable harness at `/private/tmp/finance-research-trading-spike/host_probe.py` and record isolation in `docs/design/research.md`: owner-only empty dotenv, disposable data root, cleared provider credentials, network guard for local tests, no default-data writes or production tool registration. (Depends on: T002.)
 
 ### Phase 2: Foundational evidence, contracts and persistence
 
-Goal: resolve RQ-01–RQ-05 for the bounded first slice and establish reviewed contracts and atomic storage. Entry: Phase 1 scope approval. The first three investigations share `docs/research.md`, so their recorded changes are serialized. Contract-only work has its own approval checkpoint before executable files are added. Exit: the first-slice gate below; failure of an external prerequisite blocks dependent work without fabricating evidence or substituting a paid runtime.
+Goal: resolve RQ-01–RQ-05 for the bounded first slice and establish reviewed contracts and atomic storage. Entry: Phase 1 scope approval. The first three investigations share `docs/design/research.md`, so their recorded changes are serialized. Contract-only work has its own approval checkpoint before executable files are added. Exit: the first-slice gate below; failure of an external prerequisite blocks dependent work without fabricating evidence or substituting a paid runtime.
 
-- [ ] T004 Run the approved synthetic Work probe in `/private/tmp/finance-research-trading-spike/host_probe.py`; record actual query, idempotent command, invalid/duplicate/lost-response, delegated-tool permissions, cancellation and fresh-conversation resume traces in `docs/research.md`, with actual or explicitly unavailable runtime metadata (RQ-01). (Depends on: T003.)
-- [ ] T005 Complete the action/instrument source matrix in `docs/research.md`: common-stock and ETF needs, RAW opening/low/close eligibility, fundamentals, news/macro, corporate actions and separate settlement calendar; record configured access, sample hashes, availability/revision times, coverage, pagination, rate bounds, licenses/storage permission, quote date and scoped failures (RQ-02). (Depends on: T004.)
-- [ ] T006 Record the complete incremental USD 100/month inventory and measured synthetic workload in `docs/research.md`, excluding the existing ChatGPT subscription but including upgrade delta/credits/data; separate observed, estimated and unknown shared usage, choose finite caps and demonstrate practical stop controls without purchasing anything (RQ-05). (Depends on: T005.)
-- [ ] T007 Review the proposed numeric, conflict, calendar and persistence choices in `docs/contracts.md` and `docs/data-model.md`; record explicit risk/cost values, source/calendar evidence and accepted technical versions in `docs/research.md`, preserving all fifteen product clarifications and unresolved-event rules (RQ-03). (Depends on: T006.)
-- [ ] T008 Review `trading-evaluation-v1`, benchmark selector/allocation, metric completeness and E01–E06 in `docs/contracts.md`; record reviewed metric/baseline versions, cost observability and replay expectations in `docs/research.md` without creating a profitability threshold (RQ-04). (Depends on: T007.)
-- [ ] T009 Approve the bounded contract/model/fixture/repository file scope in `docs/tasks.md` before adding executable files; resolve the proposed `ports/trading.py` package against existing `application/ports.py`, freeze reason enums and schema names in `docs/contracts.md`, and retain legacy reader semantics without enabling trading operations. (Depends on: T008.)
+- [ ] T004 Run the approved synthetic Work probe in `/private/tmp/finance-research-trading-spike/host_probe.py`; record actual query, idempotent command, invalid/duplicate/lost-response, delegated-tool permissions, cancellation and fresh-conversation resume traces in `docs/design/research.md`, with actual or explicitly unavailable runtime metadata (RQ-01). (Depends on: T003.)
+- [ ] T005 Complete the action/instrument source matrix in `docs/design/research.md`: common-stock and ETF needs, RAW opening/low/close eligibility, fundamentals, news/macro, corporate actions and separate settlement calendar; record configured access, sample hashes, availability/revision times, coverage, pagination, rate bounds, licenses/storage permission, quote date and scoped failures (RQ-02). (Depends on: T004.)
+- [ ] T006 Record the complete incremental USD 100/month inventory and measured synthetic workload in `docs/design/research.md`, excluding the existing ChatGPT subscription but including upgrade delta/credits/data; separate observed, estimated and unknown shared usage, choose finite caps and demonstrate practical stop controls without purchasing anything (RQ-05). (Depends on: T005.)
+- [ ] T007 Review the proposed numeric, conflict, calendar and persistence choices in `docs/design/contracts.md` and `docs/design/data-model.md`; record explicit risk/cost values, source/calendar evidence and accepted technical versions in `docs/design/research.md`, preserving all fifteen product clarifications and unresolved-event rules (RQ-03). (Depends on: T006.)
+- [ ] T008 Review `trading-evaluation-v1`, benchmark selector/allocation, metric completeness and E01–E06 in `docs/design/contracts.md`; record reviewed metric/baseline versions, cost observability and replay expectations in `docs/design/research.md` without creating a profitability threshold (RQ-04). (Depends on: T007.)
+- [ ] T009 Approve the bounded contract/model/fixture/repository file scope in `docs/project/tasks.md` before adding executable files; resolve the proposed `ports/trading.py` package against existing `application/ports.py`, freeze reason enums and schema names in `docs/design/contracts.md`, and retain legacy reader semantics without enabling trading operations. (Depends on: T008.)
 - [ ] T010 [P] Create synthetic S01–S13 inputs/expected outcomes in `tests/fixtures/trading/simulation_oracles.json` and executable reference arithmetic/transition checks in `tests/contracts/test_trading_simulation_oracles.py`; cover exact/no stop touch, costs, holidays, fractions, event ambiguity and altered Decimal context without claiming a production simulator exists. (Depends on: T009.)
 - [ ] T011 [P] Create E01–E06 plus missing/zero-denominator, no-trade and recovery-revision fixtures in `tests/fixtures/trading/evaluation_oracles.json` and reference checks in `tests/contracts/test_trading_evaluation_oracles.py`; freeze universe/dates/capital/cost/event inputs independently of agent proposals. (Depends on: T009.)
 - [ ] T012 [P] Add boundary and reader fixtures in `tests/contracts/test_trading_records.py` for every mandatory field of the records introduced by T013–T014, unknown fields, UTC, hashes, strict enums, Decimal strings, missing values, unauthorized IDs and unsupported versions; retain original research fixtures. Store later role/event/evaluation cases as fixture data and activate their executable model checks in T033/T039/T070, so the first-slice gate does not depend on unimplemented later models. (Depends on: T009.)
@@ -235,7 +237,7 @@ Goal: resolve RQ-01–RQ-05 for the bounded first slice and establish reviewed c
 - [ ] T016 Define the approved TradingRepository/data/calendar ports in `src/finance_research_agent/ports/trading.py` with package initialization in `src/finance_research_agent/ports/__init__.py`; specify bounded transactions, read snapshots, expected versions, receipt lookup and no provider types or SQL in domain/application consumers. (Depends on: T015.)
 - [ ] T017 Add `tests/adapters/test_sqlite_trading.py` using disposable databases: event/receipt/projection atomicity, duplicate and conflicting requests, concurrent stale versions, rollback, crash boundaries, disk-full, bounded lock timeout, corrupt hashes and exact projection reconstruction. (Depends on: T016.)
 - [ ] T018 Implement `src/finance_research_agent/adapters/sqlite_trading.py` against the approved port; store immutable canonical bytes/hashes and Decimal strings, commit receipts/events/versions/projections together, enforce foreign keys/full synchronization, check SQLite capabilities and preserve the existing filesystem research repository. (Depends on: T017.)
-- [ ] T019 Record the scoped RQ-01–RQ-05 evidence, passing reference/schema/storage tests and explicit first-slice file/failure-case approval in `docs/tasks.md`; assess `docs/checklist.md` only against demonstrated closure criteria, leaving broader source/product gates open where evidence is incomplete. No US1 production work starts before this checkpoint. (Depends on: T018.)
+- [ ] T019 Record the scoped RQ-01–RQ-05 evidence, passing reference/schema/storage tests and explicit first-slice file/failure-case approval in `docs/project/tasks.md`; assess `docs/project/checklist.md` only against demonstrated closure criteria, leaving broader source/product gates open where evidence is incomplete. No US1 production work starts before this checkpoint. (Depends on: T018.)
 
 ### Phase 3: US1 — configure, research and accept next-session decisions
 
@@ -256,11 +258,11 @@ The early checkpoint in this phase is the plan's one-candidate T06 integration p
 - [ ] T028 [US1] Integrate only the proven first-slice transport in `src/finance_research_agent/adapters/mcp_stdio.py` and `src/finance_research_agent/adapters/mcp_bootstrap.py`; bind permissions from the trusted channel, namespace reviewed target operations, reject arbitrary URLs/paths/code and preserve existing Product A discovery and startup behavior. (Depends on: T027.)
 - [ ] T029 [US1] Add a simulated-lifecycle projection in `src/finance_research_agent/application/trading_report.py` with authoritative record links, accepted/rejected/no-trade outcomes and unavailable fields; never calculate a second ledger or relabel old PlanObservation records as fills. (Depends on: T028.)
 - [ ] T030 [US1] Implement `src/finance_research_agent/application/trading_replay.py` over stored decisions, inputs, versions and ledger prefixes; reproduce economic effects without network/model/current-policy reads, preserve original bytes and distinguish processing timestamps from effective event ordering. (Depends on: T029.)
-- [ ] T031 [US1] Run the one-candidate integration proof in `tests/integration/test_trading_vertical_slice.py` and the approved actual-host synthetic trace; record D2 evidence and remaining six-role/source limitations in `docs/tasks.md` before expanding to the rest of US1. (Depends on: T030.)
+- [ ] T031 [US1] Run the one-candidate integration proof in `tests/integration/test_trading_vertical_slice.py` and the approved actual-host synthetic trace; record D2 evidence and remaining six-role/source limitations in `docs/project/tasks.md` before expanding to the rest of US1. (Depends on: T030.)
 - [ ] T032 [US1] Add `tests/contracts/test_trading_roles.py` and `tests/application/test_trading_roles.py` for six assignments, shared context, typed claims, provenance/unavailability, challenger resolution, at most one supplement, post-cutoff revisions, invalid submissions and bounded exhaustion. (Depends on: T031.)
 - [ ] T033 [US1] Add RoleAnalysis and Challenge and connect the existing DecisionProposal/ValidationOutcome in `src/finance_research_agent/domain/trading_models.py`, and coordination in `src/finance_research_agent/application/trading_roles.py`; preserve the required role/round/assignment/input-manifest/status/claim/evidence fields, COMPLETE/PARTIAL/UNAVAILABLE statuses, activate role-record checks in `tests/contracts/test_trading_records.py`, export reviewed schemas through `src/finance_research_agent/schema_export.py`, and enforce the rule “A model may report requested allocation; only local validation creates an accepted quantity, order or authoritative metric.” (Depends on: T032.)
 - [ ] T034 [US1] Wire the reviewed six-role assignments through `src/finance_research_agent/application/trading_service.py` and `src/finance_research_agent/adapters/mcp_stdio.py`; enforce the target cycle transition table, one manifest per revision, explicit output reuse/revalidation and root-lineage budgets without fabricated role results. (Depends on: T033.)
-- [ ] T035 [US1] Extend `tests/integration/test_trading_vertical_slice.py` to the complete six-role US1 trace, then record actual Work acceptance and unavailable sources in `docs/tasks.md`; demonstrate after-close start, next-session orders, valid no-trade, counter-evidence and a non-breakout/pullback thesis that still obeys all hard gates. (Depends on: T034.)
+- [ ] T035 [US1] Extend `tests/integration/test_trading_vertical_slice.py` to the complete six-role US1 trace, then record actual Work acceptance and unavailable sources in `docs/project/tasks.md`; demonstrate after-close start, next-session orders, valid no-trade, counter-evidence and a non-breakout/pullback thesis that still obeys all hard gates. (Depends on: T034.)
 
 ### Phase 4: US2 — reconcile positions and missed sessions
 
@@ -268,7 +270,7 @@ Source: scenario 2; FR-01, FR-02, FR-05, FR-06, FR-08. Entry: US1 and reviewed e
 
 Independent test: start from stored accepted instructions and identical raw evidence; compare daily processing with multi-session catch-up. Require equal fills, cash, cost and every scheduled closing equity; retain effective/processing times separately. Include T+1 holidays, stop-versus-sell ordering, replacement/pause boundaries, splits, dividend entitlement/payment and unresolved fractions without retrospective decisions.
 
-- [ ] T036 [US2] Record the T08 expansion approval and instrument/event/calendar source coverage in `docs/tasks.md` and `docs/research.md`; review the exact changes to `src/finance_research_agent/domain/simulation.py` and `src/finance_research_agent/domain/accounting.py` before extending the first slice. (Depends on: T035.)
+- [ ] T036 [US2] Record the T08 expansion approval and instrument/event/calendar source coverage in `docs/project/tasks.md` and `docs/design/research.md`; review the exact changes to `src/finance_research_agent/domain/simulation.py` and `src/finance_research_agent/domain/accounting.py` before extending the first slice. (Depends on: T035.)
 - [ ] T037 [P] [US2] Add `tests/domain/test_trading_corporate_actions.py` for S07/S08/S13, exact rational split-stop boundaries, split order/quantity/cost conservation, same-date entitlement-before-payment, unsupported terms and fractional remainders without discarded holdings. (Depends on: T036.)
 - [ ] T038 [P] [US2] Add `tests/application/test_trading_reconciliation.py` for S09–S12, daily/catch-up equivalence, T+1 settlement holidays, pending changes, pause equality, global cross-batch priority, unavailable input dependencies and scheduled closes without agent activity. (Depends on: T036.)
 - [ ] T039 [US2] Add CorporateAction, InstructionChange and DividendReceivable and integrate the existing SettlementLot/ClosingObservation in `src/finance_research_agent/domain/trading_models.py` with their mandatory field lists; activate event-record checks in `tests/contracts/test_trading_records.py` and schema export in `src/finance_research_agent/schema_export.py`; enforce “Separate verified terms from generated timestamps; unknown terms block affected adjustments”, “Failed change leaves original active; successful replacement/cancellation is atomic at its boundary”, “Exactly one transfer; sale proceeds cannot be credited twice”, “Entitlement creates income/receivable once; payment moves the same amount to settled cash” and “One observation slot per scheduled close per evaluation revision, even without a cycle”. (Depends on: T037; T038.)
@@ -280,7 +282,7 @@ Independent test: start from stored accepted instructions and identical raw evid
 - [ ] T045 [US2] Implement persisted human pause/resume in `src/finance_research_agent/application/trading_service.py`; cancel only pending buys whose opening is strictly later, reject new/increased exposure, retain research/reductions/protection/reconciliation, read historical pre-opening controls and never resurrect cancelled orders. (Depends on: T044.)
 - [ ] T046 [US2] Implement cursor-driven catch-up and closing observation persistence in `src/finance_research_agent/application/trading_service.py`; enforce the full target instruction transition table, original-opening resolution, dependency blocks and every scheduled close without retroactive decisions or advancing past unresolved effects. (Depends on: T045.)
 - [ ] T047 [US2] Extend `src/finance_research_agent/domain/trading_policy.py` and `src/finance_research_agent/application/trading_evidence.py` to approved common stocks and eligible ETFs, coherent whole-position protection, multiple positions and conservative portfolio-wide limits; retain action-specific source/freshness requirements. (Depends on: T046.)
-- [ ] T048 [US2] Add `tests/integration/test_trading_catchup.py` for multiple held assets, pause/replacement, cash competition, ordinary corporate actions and daily/catch-up equality; verify all S01–S13 against production behavior and record US2 acceptance in `docs/tasks.md`. (Depends on: T047.)
+- [ ] T048 [US2] Add `tests/integration/test_trading_catchup.py` for multiple held assets, pause/replacement, cash competition, ordinary corporate actions and daily/catch-up equality; verify all S01–S13 against production behavior and record US2 acceptance in `docs/project/tasks.md`. (Depends on: T047.)
 
 ### Phase 5: US3 — scope missing evidence and failures
 
@@ -288,15 +290,15 @@ Source: scenario 3; FR-04, FR-05, FR-07, FR-11. Entry: US2 and reviewed source-a
 
 Independent test: with two candidates and an existing holding, remove required company evidence for one candidate. Its new exposure must be blocked while an independent complete candidate proceeds; existing exposure remains visible and protection runs only with valid inputs. Missing portfolio-critical state blocks aggregate risk/new exposure. Empty/unknown source results must never be labeled confirmed absence.
 
-- [ ] T049 [US3] Record reviewed source-adapter field coverage, licensing and cost-fit expansion in `docs/research.md` and exact implementation scope in `docs/tasks.md`; stop dependent adapters when required access/terms remain unavailable rather than selecting a vendor implicitly. (Depends on: T048.)
+- [ ] T049 [US3] Record reviewed source-adapter field coverage, licensing and cost-fit expansion in `docs/design/research.md` and exact implementation scope in `docs/project/tasks.md`; stop dependent adapters when required access/terms remain unavailable rather than selecting a vendor implicitly. (Depends on: T048.)
 - [ ] T050 [P] [US3] Add `tests/application/test_trading_failure_scope.py` for missing fundamentals, ETF structure, raw bars, stale/conflicting facts, post-cutoff evidence, critical ledger dependencies and unaffected-candidate continuation. (Depends on: T049.)
 - [ ] T051 [P] [US3] Add `tests/security/test_trading_boundary.py` for external-text injection, arbitrary URL/path/tool requests, unauthorized IDs/actors, oversized submissions, secret-free errors and forbidden direct ledger writes; use offline guards and no real data. (Depends on: T049.)
-- [ ] T052 [US3] Compose approved common-stock and ETF evidence through `src/finance_research_agent/application/trading_evidence.py` and reviewed normalization in `src/finance_research_agent/adapters/sec.py`; preserve periods/units/publication/revision provenance, and never treat filing metadata alone as financial analysis. An additional ETF adapter requires its own reviewed path in `docs/plan.md` before code. (Depends on: T050; T051.)
+- [ ] T052 [US3] Compose approved common-stock and ETF evidence through `src/finance_research_agent/application/trading_evidence.py` and reviewed normalization in `src/finance_research_agent/adapters/sec.py`; preserve periods/units/publication/revision provenance, and never treat filing metadata alone as financial analysis. An additional ETF adapter requires its own reviewed path in `docs/design/plan.md` before code. (Depends on: T050; T051.)
 - [ ] T053 [US3] Compose the approved news/company-event/shared-macro adapters in `src/finance_research_agent/adapters/alpaca_news.py`, `src/finance_research_agent/adapters/company_ir.py` and `src/finance_research_agent/adapters/macro.py`; enforce frozen source policies, bounded retrieval and evidence-backed NO_EVENTS_CONFIRMED without widening legacy source defaults. (Depends on: T052.)
 - [ ] T054 [US3] Implement action/instrument evidence coverage, claim validation and availability propagation in `src/finance_research_agent/application/trading_evidence.py`; distinguish judgments from deterministic fields, require supported entailment, link successor revisions and permit only independently valid protection/reductions. (Depends on: T053.)
 - [ ] T055 [US3] Finish safe closed reasons and scoped recovery guidance in `src/finance_research_agent/application/trading_operations.py` and `src/finance_research_agent/application/trading_report.py`; persist rejection receipts, distinguish unavailable from zero and avoid raw exception text or fabricated account totals. (Depends on: T054.)
 - [ ] T056 [US3] Enforce measured deadline/tool/retry/submission/delegation/payload limits and incremental-spend controls in `src/finance_research_agent/application/trading_roles.py`; preserve counters across restart/revision, block new spending work at observable limits and keep valid stored-input accounting/recovery available. (Depends on: T055.)
-- [ ] T057 [US3] Add `tests/integration/test_trading_evidence_failures.py` for the independent-candidate scenario, global corruption, source conflict and exhaustion; record remaining source limitations and separate synthetic versus opted-in live evidence in `docs/tasks.md`. (Depends on: T056.)
+- [ ] T057 [US3] Add `tests/integration/test_trading_evidence_failures.py` for the independent-candidate scenario, global corruption, source conflict and exhaustion; record remaining source limitations and separate synthetic versus opted-in live evidence in `docs/project/tasks.md`. (Depends on: T056.)
 
 ### Phase 6: US4 — recover in a fresh Work conversation
 
@@ -304,15 +306,15 @@ Source: scenario 4; FR-02, FR-03, FR-07, FR-11. Entry: US3 and reviewed recovery
 
 Independent test: interrupt before commit and after commit/before response, reopen the same disposable repository from a new Work conversation, retry the identical command, then attempt a changed payload and stale version. Require one set of effects, the original receipt, unchanged cutoff, remaining root-lineage budget and no model/network calls during stored-decision replay.
 
-- [ ] T058 [US4] Record the crash/restore/actual-host recovery investigation scope in `docs/tasks.md`; use disposable accounts and approved host access, with no repair of personal state and no installation or transport deployment implied by this task list. (Depends on: T057.)
+- [ ] T058 [US4] Record the crash/restore/actual-host recovery investigation scope in `docs/project/tasks.md`; use disposable accounts and approved host access, with no repair of personal state and no installation or transport deployment implied by this task list. (Depends on: T057.)
 - [ ] T059 [P] [US4] Add `tests/integration/test_trading_crash_recovery.py` for pre/post-commit interruption, disk-full, concurrent stale commands, lost receipt response, corrupt artifacts/projections, version mismatch and restored backup equivalence. (Depends on: T058.)
 - [ ] T060 [P] [US4] Add `tests/application/test_trading_resume.py` for all cycle terminal/blocked stages, interrupted transport, successor revision counter inheritance, validated role-output reuse, pause distinct from cycle cancellation and second-supplement rejection. (Depends on: T058.)
 - [ ] T061 [US4] Complete startup integrity/rollback/projection rebuilding in `src/finance_research_agent/adapters/sqlite_trading.py`; fail dependent mutations on corrupt ledger bytes or unsupported versions, preserve authoritative history and never repair balances with synthetic entries. (Depends on: T059; T060.)
 - [ ] T062 [US4] Implement durable `trading.resume_cycle` in `src/finance_research_agent/application/trading_service.py`; reconstruct permitted unfinished work from artifacts/receipts, preserve identities/completed effects, and enforce the documented BLOCKED/CANCELLED/DEADLINE_EXCEEDED/BUDGET_EXHAUSTED semantics without silently reopening terminal cycles. (Depends on: T061.)
 - [ ] T063 [US4] Complete successor-cycle and role-lineage handling in `src/finance_research_agent/application/trading_roles.py`; enforce “Successor revisions share the root cycle's deadline, counters and consumed supplementary allowance; they cannot reset them” and require explicit reissue/revalidation or validated reuse links before proposal acceptance. (Depends on: T062.)
 - [ ] T064 [US4] Complete `trading.get_capabilities`, `trading.get_status` and `trading.get_artifact` in `src/finance_research_agent/application/trading_operations.py`; bind access to trusted scope, stable snapshot pagination and immutable identities, exposing unavailable host metadata without hidden collection or reconciliation. (Depends on: T063.)
-- [ ] T065 [US4] Implement consistent snapshot backup/restore in `src/finance_research_agent/adapters/sqlite_trading.py`, test original hashes and reconstructed state in `tests/adapters/test_sqlite_trading.py`, and document the verified recovery procedure in `docs/operations.md`. (Depends on: T064.)
-- [ ] T066 [US4] Exercise the approved fresh-conversation Work recovery scenario from `docs/quickstart.md` and the completed `tests/integration/test_trading_crash_recovery.py`; record actual transport/permission/receipt traces separately from offline results in `docs/tasks.md`. (Depends on: T065.)
+- [ ] T065 [US4] Implement consistent snapshot backup/restore in `src/finance_research_agent/adapters/sqlite_trading.py`, test original hashes and reconstructed state in `tests/adapters/test_sqlite_trading.py`, and document the verified recovery procedure in `docs/guides/operations.md`. (Depends on: T064.)
+- [ ] T066 [US4] Exercise the approved fresh-conversation Work recovery scenario from `docs/guides/quickstart.md` and the completed `tests/integration/test_trading_crash_recovery.py`; record actual transport/permission/receipt traces separately from offline results in `docs/project/tasks.md`. (Depends on: T065.)
 
 ### Phase 7: US5 — inspect results, reflect and approve later policy
 
@@ -320,7 +322,7 @@ Source: scenario 5; FR-08–FR-11. Entry: US4 and reviewed evaluation/memory/UI 
 
 Independent test: inspect one complete and one failed/recovered cycle in the local dashboard; follow every displayed number to stored inputs, reproduce E01–E06, retain missing dates and linked recovery revisions, exclude future memory and reject model/stale policy approvals. A trusted human change affects only a later cycle. Work starts separately; no dashboard-to-Work launch is presumed.
 
-- [ ] T067 [US5] Record the reviewed evaluation/memory slice and remaining source/metric approvals in `docs/tasks.md` and `docs/contracts.md`; freeze the trading namespace and preserve research ShadowScorecard and MetricResult semantics. (Depends on: T066.)
+- [ ] T067 [US5] Record the reviewed evaluation/memory slice and remaining source/metric approvals in `docs/project/tasks.md` and `docs/design/contracts.md`; freeze the trading namespace and preserve research ShadowScorecard and MetricResult semantics. (Depends on: T066.)
 - [ ] T068 [P] [US5] Add `tests/evaluation/test_trading_evaluation.py` for E01–E06, fees/slippage/turnover, fixed funding, same-date benchmark assumptions, unknown initial eligibility, missing closes, positive daily denominators and separately reproducible recovery revisions. (Depends on: T067.)
 - [ ] T069 [P] [US5] Add `tests/application/test_trading_memory.py` for hypothesis/decision/outcome/reflection separation, cutoff-bound retrieval, future-outcome exclusion, immutable provenance and recommendations that cannot approve policy. (Depends on: T067.)
 - [ ] T070 [US5] Implement EvaluationManifest, EvaluationRecord and namespaced trading MetricResult in `src/finance_research_agent/evaluation/trading_models.py`; include all mandatory fields, activate evaluation-record checks in `tests/contracts/test_trading_records.py` and enforce “Agent/cash/buy-hold share observation dates and assumptions; recovered data derives a new revision” and “Missing denominator/input is unavailable, never zero by default; results bind coverage and provenance”; export reviewed schemas through `src/finance_research_agent/schema_export.py`. (Depends on: T068; T069.)
@@ -329,7 +331,7 @@ Independent test: inspect one complete and one failed/recovered cycle in the loc
 - [ ] T073 [US5] Implement `src/finance_research_agent/application/trading_evaluation.py` and `trading.evaluate` in `src/finance_research_agent/application/trading_operations.py`; freeze schedules/manifests, compare compatible available results and append recovery revisions without rewriting decisions, prior metrics or original peaks. (Depends on: T072.)
 - [ ] T074 [US5] Implement MemoryRecord and bounded as-of retrieval/reflection in `src/finance_research_agent/domain/trading_models.py` and `src/finance_research_agent/application/trading_memory.py`, exposing `trading.query_memory` through `src/finance_research_agent/application/trading_operations.py`; activate memory-record checks in `tests/application/test_trading_memory.py` and export its reviewed schema through `src/finance_research_agent/schema_export.py`; preserve “Hypothesis/decision/outcome/reflection kind, availability time, linked evidence/run/policy and counter-evidence; no implicit policy authority”. (Depends on: T073.)
 - [ ] T075 [US5] Implement trusted human `trading.approve_policy` and pool/configuration writes in `src/finance_research_agent/application/trading_operations.py` and `src/finance_research_agent/application/trading_service.py`; reject stale versions and model-supplied actor claims, retain approval/effective boundaries and create a separate portfolio/evaluation for changed starting capital. (Depends on: T074.)
-- [ ] T076 [US5] Validate the [selected Folio stack](plan.md#folio-client-stack) and [transport](contracts.md#folio-web-transport). Confirm dependency versions, lockfiles, chart attribution, local session protection, build packaging and exact paths against the cost and local-only constraints. (Depends on: T075.)
+- [ ] T076 [US5] Validate the [selected Folio stack](../design/plan.md#folio-client-stack) and [transport](../design/contracts.md#folio-web-transport). Confirm dependency versions, lockfiles, chart attribution, local session protection, build packaging and exact paths against the cost and local-only constraints. (Depends on: T075.)
 - [ ] T077 [US5] Add service tests in `tests/integration/test_trading_dashboard.py` and browser tests under `web/`. Cover success and recovery, stale writes, cross-origin rejection, human-only controls, simulated labels, evidence links, unavailable metrics, replay isolation and independent Work startup. (Depends on: T076.)
 - [ ] T078 [US5] Implement read projections in `src/finance_research_agent/application/trading_dashboard.py`; serve pool/policy, evidence/roles, decisions/rejections, orders/fills, cash/positions/equity, evaluations/reflections and pause state from versioned stored records with bounded pagination and no financial recalculation. (Depends on: T077.)
 - [ ] T079 [US5] Build the React and TypeScript client under `web/` and the FastAPI adapter in `src/finance_research_agent/adapters/trading_dashboard.py`. Serve local assets through Uvicorn, use REST for scoped reads and human actions, and WebSocket for updates. Show pause effects and historical or unavailable states. Keep Work initiation separate. (Depends on: T078.)
@@ -339,15 +341,15 @@ Independent test: inspect one complete and one failed/recovered cycle in the loc
 
 Goal: migrate consumers deliberately and close cross-cutting release obligations after the five stories pass. Each interface change retains its own review; source/host/policy or publication approval is never inferred from a green test. Exit: explicit release disposition with engineering, remote CI, operator and forward-performance evidence separated.
 
-- [ ] T081 Record the per-consumer interface migration/retirement decision in `docs/contracts.md` and `docs/tasks.md` for briefs, eleven Product A operations, three skills, schemas and historical readers; preserve original artifact meanings/bytes and approve any break before changing consumers. (Depends on: T080.)
+- [ ] T081 Record the per-consumer interface migration/retirement decision in `docs/design/contracts.md` and `docs/project/tasks.md` for briefs, eleven Product A operations, three skills, schemas and historical readers; preserve original artifact meanings/bytes and approve any break before changing consumers. (Depends on: T080.)
 - [ ] T082 Add `tests/contracts/test_trading_compatibility.py` covering original research artifacts, unchanged old readers, new namespaced schemas, derived views and explicit unsupported-version handling; demonstrate old TradePlanDraft/PlanObservation never become orders/fills or realized P&L by relabeling. (Depends on: T081.)
 - [ ] T083 Apply the reviewed migration in `src/finance_research_agent/application/report_renderer.py`, `skills/premarket-research/SKILL.md`, `skills/market-regime/SKILL.md`, `skills/watchlist-management/SKILL.md` and `skills/premarket-research/references/workflow-contract.yaml`; update only approved consumers and preserve compatibility fixtures and manual-start boundaries. (Depends on: T082.)
 - [ ] T084 Complete cross-story security/failure verification in `tests/security/test_trading_boundary.py` and `tests/integration/test_trading_crash_recovery.py`: authorization, injection, path confinement, secret-free output, integrity, atomic replacements, finite retries and no arbitrary network/shell or real brokerage capability. (Depends on: T083.)
-- [ ] T085 Update implemented commands, setup, recovery, versions and limitations in `docs/quickstart.md`, `docs/operations.md`, `README.md` and `skills/README.md`; preserve canonical ownership and remove target-only labels only where actual implementation and operator evidence justify it. (Depends on: T084.)
-- [ ] T086 Run the complete offline suite, Ruff, mypy, docs/examples, generated schemas, secret scan, package/consumer checks and whitespace checks; record exact commit/results in `docs/tasks.md`, and keep `pyproject.toml`, `src/finance_research_agent/__init__.py` and current-version docs aligned if a separately approved release changes the version. (Depends on: T085.)
-- [ ] T087 Execute the approved installed-host, local UI, backup/restore and source smoke procedures in `docs/operations.md`; record actual versions, fixture/input hashes and permission/receipt behavior in `docs/tasks.md`, with opted-in live observations separate from synthetic checks and no schedule/purchase activation. (Depends on: T086.)
-- [ ] T088 Collect the approved forward paper-evaluation evidence with frozen policies and both matched baselines through `src/finance_research_agent/application/trading_evaluation.py`; preserve losing/no-trade periods and gaps, keep private records outside Git and record coverage/limitations in `docs/tasks.md` without inventing an elapsed-day or profit threshold. (Depends on: T087.)
-- [ ] T089 Review FR-01–FR-12 traceability, open gates and the exact final diff in `docs/tasks.md` and `docs/checklist.md`; record COMPLETE/BLOCKED/DEFERRED accurately and request any still-required commit/push/release authorization separately from engineering acceptance. No real-money execution or deployment follows automatically. (Depends on: T088.)
+- [ ] T085 Update implemented commands, setup, recovery, versions and limitations in `docs/guides/quickstart.md`, `docs/guides/operations.md`, `README.md` and `skills/README.md`; preserve canonical ownership and remove target-only labels only where actual implementation and operator evidence justify it. (Depends on: T084.)
+- [ ] T086 Run the complete offline suite, Ruff, mypy, docs/examples, generated schemas, secret scan, package/consumer checks and whitespace checks; record exact commit/results in `docs/project/tasks.md`, and keep `pyproject.toml`, `src/finance_research_agent/__init__.py` and current-version docs aligned if a separately approved release changes the version. (Depends on: T085.)
+- [ ] T087 Execute the approved installed-host, local UI, backup/restore and source smoke procedures in `docs/guides/operations.md`; record actual versions, fixture/input hashes and permission/receipt behavior in `docs/project/tasks.md`, with opted-in live observations separate from synthetic checks and no schedule/purchase activation. (Depends on: T086.)
+- [ ] T088 Collect the approved forward paper-evaluation evidence with frozen policies and both matched baselines through `src/finance_research_agent/application/trading_evaluation.py`; preserve losing/no-trade periods and gaps, keep private records outside Git and record coverage/limitations in `docs/project/tasks.md` without inventing an elapsed-day or profit threshold. (Depends on: T087.)
+- [ ] T089 Review FR-01–FR-12 traceability, open gates and the exact final diff in `docs/project/tasks.md` and `docs/project/checklist.md`; record COMPLETE/BLOCKED/DEFERRED accurately and request any still-required commit/push/release authorization separately from engineering acceptance. No real-money execution or deployment follows automatically. (Depends on: T088.)
 
 ### Dependencies, parallel work and MVP
 
@@ -425,10 +427,13 @@ For each approved increment, run focused behavioral tests plus repository checks
 record results here, and review its diff before any separately authorized
 publication. Full implementation/release review requires the complete offline
 pytest suite, Ruff, mypy, docs/examples, schema drift, secret and whitespace checks
-from [quickstart](quickstart.md#offline-checks). Installed-host/source/UI observations,
+from [quickstart](../guides/quickstart.md#offline-checks). Installed-host/source/UI observations,
 remote CI and elapsed forward evidence each require their own actual results.
 
 ## Documentation delivery verification
+
+Historical verification records below retain the checkout paths used at the time.
+See the [ownership map](constitution.md#one-authority-per-document-category) for current files.
 
 Verified for D0 on 2026-10-16 using Python 3.13.7:
 
@@ -478,8 +483,8 @@ Its fifth answer, accepted on 2026-10-21, preserves missing valuation dates and
 coverage, makes availability depend on each metric's required inputs, and creates
 a new evaluation revision when data is recovered. This completes the second
 five-question pass; ten distinct answers are recorded across both passes.
-At the end of the second pass, remaining [simulation](research.md#rq-03-simulation-semantics)
-and [evaluation](research.md#rq-04-evaluation-policy) decisions included simultaneous
+At the end of the second pass, remaining [simulation](../design/research.md#rq-03-simulation-semantics)
+and [evaluation](../design/research.md#rq-04-evaluation-policy) decisions included simultaneous
 ordinary exit/stop ordering, cancellation/replacement behavior, cost-basis and
 valuation conventions, and evaluation formulas/observation intervals. These could
 change fills or reported results, so the conditional local commit was withheld
