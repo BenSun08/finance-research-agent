@@ -356,6 +356,44 @@ Decimal context. Daily processing and catch-up must produce identical economic
 effects from the same inputs; T06 proves transaction/replay behavior against
 the implementation. Hand-calculation checks do not close these evidence gates.
 
+## Folio synthetic profile
+
+`folio-synthetic-v1` is internal to the [offline proof](quickstart.md#folio-synthetic-ledger).
+It models one synthetic common stock and one long-only USD cash book. The
+[typed inputs](../src/finance_research_agent/folio/models.py) supply confirmed
+instructions, an explicit fee per fill, slippage in basis points, absolute USD
+exposure and stop-risk caps, quote age and two frozen calendars. These fixture
+values confer no human or service authority. Daily opening rules, corporate
+actions, provider feeds and public `trading.v1` commands remain outside this proof.
+
+- Accept contiguous synthetic RAW quotes starting at sequence 1 inside the
+  supplied UTC sessions, including the open and excluding the close. Reject
+  stale, future, wrong-instrument and out-of-order inputs. Check a ticket at
+  processing time. A recovered `Watch` checks the historical event time and
+  can only mark the book or trigger existing protection. Resolve gaps in order.
+- Buy at the ask and sell at the bid, applying adverse slippage before rounding
+  to eight places. Follow the [cent and cost rules](#target-numerical-and-ledger-contract).
+  A buy must fit settled cash. Check all resulting shares at modeled entry for
+  exposure and at entry minus modeled stop exit plus one exit fee for risk.
+  Increases retain the stop. Require protection below the bid and a residual
+  position that can cover its fee at the modeled stop. Never resize a ticket.
+- A bid at or below the stop sells all remaining shares at the modeled bid.
+  A simultaneous ticket is superseded. A gap can realize a larger loss. Block
+  an exit whose fee exceeds proceeds. Carry the last bid and observation time
+  for valuation. Each row reconciles equity to capital plus realized and
+  unrealized trading results.
+- Use the next listed settlement business day strictly after the sale, within
+  the supplied range. Before processing later quotes, transfer matured lots
+  once. `Settle.through_sequence` must match the last applied quote. The fixture
+  supplies this expected sequence independently. Real feed completeness is
+  unverified.
+- [Journal](../src/finance_research_agent/folio/journal.py) retries match the
+  original canonical command before checking its old expected version. Reusing
+  an ID with changed content raises `IDEMPOTENCY_CONFLICT`. Valid requests
+  rejected by the simulator retain their receipt without advancing the balance
+  or quote sequence. Use a new ID for a corrected action or a missed observation.
+  Invalid input, integrity failures and storage errors produce no new record.
+
 ## Current implementation profile
 
 The remaining sections preserve the checked-in research/runtime/evaluation

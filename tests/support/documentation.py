@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def copy_docs_root(root: Path) -> Path:
-    for directory in ("skills", "docs", "src", "config", ".github", "tests/agent"):
+    for directory in ("skills", "docs", "src", "config", ".github", "tests/agent", "tests/folio"):
         copytree(
             ROOT / directory,
             root / directory,

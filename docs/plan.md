@@ -2,7 +2,8 @@
 
 The 2026-10-23 architecture baseline incorporates the approved product target
 and fifteen clarifications. The [Folio client stack](#folio-client-stack) is now
-selected. This update covers documentation only.
+selected. The [synthetic ledger](tasks.md#synthetic-ledger-scope) is an isolated
+offline implementation.
 Resolve the [research gates](research.md#implementation-gates) and review the
 concrete first implementation slice before production changes.
 Behavior belongs to [spec](spec.md); work/evidence belongs to [tasks](tasks.md).
@@ -191,6 +192,13 @@ every stage. Release validation is not postponed until the final stage.
 
 ## Persistence and compatibility design
 
+The [Folio proof](../src/finance_research_agent/folio/ledger.py) isolates its private
+records, pure accounting transitions and SQLite journal from the existing
+research modules. Rechecking the bounded history on write makes a damaged
+prefix visible before another effect. It costs linear work in stored bytes per
+write. Reassess that strategy before processing a continuous feed. This proof
+has no service registration or dependency on the proposed `trading.v1` interface.
+
 Select a separate `TradingRepository` for the new account lifecycle. A single
 SQLite database beneath the confined private data root stores canonical immutable
 artifact bytes/hashes, append-only events, command receipts, and rebuildable
@@ -208,8 +216,10 @@ deployment overhead for one local account. SQLite provides transactions through
 the Python standard library. It serializes writes and requires a migration and
 backup strategy. T05 reviews those constraints and the bounded lock timeout.
 The reasoning is supported by [Python transaction control](https://docs.python.org/3.12/library/sqlite3.html#transaction-control)
-and [SQLite transactions](https://www.sqlite.org/transactional.html), not by an
-unperformed repository spike.
+and [SQLite transactions](https://www.sqlite.org/transactional.html).
+The [journal tests](../tests/folio/test_journal.py) cover the synthetic store.
+The page-limit test simulates SQLite exhaustion. Installed-runtime, filesystem
+and backup checks remain open for production.
 
 Existing `FileSystemRunRepository`, generated schemas, eleven Product A operations,
 three runtime skills and old replay/scorecard semantics remain unchanged. New
