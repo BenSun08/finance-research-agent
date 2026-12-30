@@ -1,4 +1,4 @@
-"""Pure transitions for synthetic intraday quotes. All amounts are USD."""
+"""Pure simulated transitions for intraday quotes. All amounts are USD."""
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal, localcontext
@@ -24,6 +24,7 @@ from .models import (
     Sell,
     Settle,
     Watch,
+    timestamp,
 )
 
 
@@ -46,9 +47,15 @@ def _check_quote(
 ) -> None:
     if quote.instrument_id != profile.instrument_id:
         raise _Declined("WRONG_INSTRUMENT")
+    if quote.source != profile.source:
+        raise _Declined("WRONG_FEED")
     last = before.last_quote
     expected = last.sequence + 1 if last else 1
-    if quote.sequence < expected or quote.observed_at < before.effective_at:
+    if (
+        quote.sequence < expected
+        or quote.observed_at < before.effective_at
+        or (last and quote.stamp < last.stamp)
+    ):
         raise _Declined("OLD_QUOTE")
     if quote.sequence > expected:
         raise _Declined("QUOTE_GAP")
@@ -71,6 +78,8 @@ def _model_price(reference: Decimal, bps: int) -> Decimal:
 
 
 def _fill(profile: Profile, quote: Quote, shares: int, *, buy: bool) -> Fill:
+    if quote.sizes and shares > (quote.sizes.ask if buy else quote.sizes.bid):
+        raise _Declined("INSUFFICIENT_SIZE")
     reference = quote.ask if buy else quote.bid
     price = _model_price(reference, profile.slippage_bps if buy else -profile.slippage_bps)
     gross = (shares * price).quantize(CENT)
@@ -168,6 +177,8 @@ def _advance(profile: Profile, before: Balance, request: Command, recorded_at: d
         )
     # Only already-confirmed protection can act on a recovered historical quote.
     quote = action.quote
+    if quote.sizes and quote.stamp > timestamp(recorded_at):
+        raise _Declined("FUTURE_QUOTE")
     checked_at = at if isinstance(action, Watch) else recorded_at
     _check_quote(profile, before, quote, at, checked_at)
     if matured:
@@ -214,7 +225,7 @@ def apply(profile: Profile, before: Balance, request: Command, *, recorded_at: d
                 or bool(state.shares) != (state.stop is not None)
                 or (not state.shares and state.cost != 0)
             ):
-                raise ValueError("unreconciled synthetic ledger")
+                raise ValueError("unreconciled simulated ledger")
             return receipt
         except _Declined as error:
             return Receipt(

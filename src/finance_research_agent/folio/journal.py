@@ -1,4 +1,4 @@
-"""A small append-only SQLite book for the offline synthetic profile."""
+"""A bounded append-only SQLite ledger for local simulations."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Self
 from finance_research_agent.domain.types import canonical_bytes
 
 from .ledger import apply, fund
-from .models import Command, Profile, Receipt
+from .models import Balance, Command, Profile, Receipt
 
 # The proof verifies the complete prefix under the writer lock. Bound that work.
 MAX_RECORDS = 256
@@ -32,7 +32,7 @@ class Conflict(ValueError):
 
 def _append(db: sqlite3.Connection, seq: int, previous: bytes, receipt: Receipt) -> bytes:
     if seq > MAX_RECORDS:
-        raise ValueError("synthetic journal capacity reached")
+        raise ValueError("journal capacity reached")
     body = canonical_bytes(receipt)
     digest = sha256(previous + body).digest()
     db.execute("INSERT INTO records VALUES (?, ?, ?, ?)", (seq, receipt.command_id, body, digest))
@@ -77,7 +77,7 @@ def _rebuild(db: sqlite3.Connection) -> tuple[Profile, tuple[Receipt, ...], byte
     except IntegrityFailure:
         raise
     except (ValueError, sqlite3.DatabaseError) as error:
-        raise IntegrityFailure("unreadable synthetic journal") from error
+        raise IntegrityFailure("unreadable journal") from error
 
 
 @dataclass(frozen=True)
@@ -94,6 +94,9 @@ class Journal:
         info = self.root.stat()
         if self.root.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise PermissionError("expected an owner-only directory")
+
+    def _initialize(self, db: sqlite3.Connection, digest: bytes, state: Balance) -> None:
+        """A monitored book also binds its initial quote cursor to this head."""
 
     @contextmanager
     def _transaction(self, *, write: bool) -> Iterator[sqlite3.Connection]:
@@ -122,6 +125,8 @@ class Journal:
     def create(cls, root: Path, profile: Profile, *, seed: tuple[Command, ...] = ()) -> Self:
         """Commit funding and an optional bounded synthetic tape in one transaction."""
         profile = Profile.model_validate(profile)
+        if profile.source != "SYNTHETIC" and (seed or cls is Journal):
+            raise ValueError("external observations require an unseeded monitored book")
         initial = fund(profile)
         book = cls(root)
         book._check_root()
@@ -142,6 +147,7 @@ class Journal:
                     raise ValueError(f"invalid synthetic seed: {row.reason}")
                 digest = _append(db, seq, digest, row)
                 state = row.state
+            book._initialize(db, digest, state)
         return book
 
     def replay(self) -> tuple[Receipt, ...]:

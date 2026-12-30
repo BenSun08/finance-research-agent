@@ -12,7 +12,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts'
-import { CandlestickChart, ChartLine, Expand, FastForward, Flag, Minimize, Wallet } from 'lucide-react'
+import { CandlestickChart, ChartLine, Expand, FastForward, Flag, Minimize, Radio, ShieldCheck, Wallet } from 'lucide-react'
 import type { Frame } from './api'
 import { day, price, signed, tone, usd, utc } from './format'
 import { useWorkspace } from './store'
@@ -31,10 +31,17 @@ function chartData(frame: Frame, minutes: number) {
   const interval = minutes * 60
   let anchor = 0
   let session = ''
-  frame.timeline.forEach((p, i) => {
+  // Recent service samples are for display only. Preserve ledger indices for replay.
+  const points = frame.timeline.map((p, i) => ({ ...p, id: i + 1 }))
+  const observations = frame.recent_bids.map((p) => ({ ...p, price: null, kind: 'MARK', id: 0 }))
+  const mark = frame.account.last_quote
+  if (frame.monitor && mark)
+    observations.push({ at: mark.observed_at, bid: mark.bid, price: null, kind: 'MARK', id: 0 })
+  const ordered = [...points, ...observations].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  ordered.forEach((p) => {
     if (!p.bid) return
     const value = Number(p.bid)
-    const timestamp = Date.parse(p.at) / 1000
+    const timestamp = Math.floor(Date.parse(p.at) / 1000)
     const newDay = p.at.slice(0, 10) !== session
     if (newDay) {
       session = p.at.slice(0, 10)
@@ -54,7 +61,7 @@ function chartData(frame: Frame, minutes: number) {
     if (p.price) {
       const key = `${time}-${p.kind}`
       const count = (fills.get(key)?.count ?? 0) + 1
-      fills.set(key, { time, kind: p.kind, id: String(i + 1), count })
+      fills.set(key, { time, kind: p.kind, id: String(p.id), count })
     }
   })
   const markers: SeriesMarker<Time>[] = Array.from(fills.values(), ({ time, kind, id, count }) => {
@@ -76,14 +83,16 @@ function chartData(frame: Frame, minutes: number) {
 interface ChartProps {
   frame?: Frame
   instrument: string
+  serviceReady: boolean
   writable: boolean
   busy: boolean
   advance: () => void
 }
 
-export function Market({ frame, instrument, writable, busy, advance }: ChartProps) {
+export function Market({ frame, instrument, serviceReady, writable, busy, advance }: ChartProps) {
   const container = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
+  const refreshChart = useRef<(bars: Bar[], markers: SeriesMarker<Time>[]) => void>(undefined)
   const [interval, setInterval] = useState(1)
   const [candles, setCandles] = useState(true)
   const [trades, setTrades] = useState(true)
@@ -94,6 +103,10 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
     [frame, interval],
   )
   const quote = frame?.account.last_quote
+  const iex = frame?.profile.profile === 'folio-iex-paper-v1'
+  const feed = frame?.monitor
+  const current = serviceReady && feed?.status === 'CURRENT'
+  const hasBars = bars.length > 0
   const cursor = useWorkspace((s) => s.cursor)
   const seek = useWorkspace((s) => s.seek)
   const stop = frame?.account.stop
@@ -109,7 +122,7 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
   }, [])
 
   useLayoutEffect(() => {
-    if (!container.current || bars.length === 0) return
+    if (!container.current || !hasBars) return
     const chart = createChart(container.current, {
       autoSize: false,
       layout: {
@@ -150,9 +163,8 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
           topColor: '#34d7a13b',
           bottomColor: '#34d7a100',
         })
-    series.setData(bars)
+    const overlay = trades ? createSeriesMarkers(series, [], { autoScale: false }) : undefined
     if (trades) {
-      createSeriesMarkers(series, markers, { autoScale: false })
       if (stop) {
         const price = Number(stop)
         series.applyOptions({
@@ -173,26 +185,42 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
       }
     }
     const node = container.current
+    let points: Bar[] = []
+    let fills: SeriesMarker<Time>[] = []
     function fit() {
       chart.resize(node.clientWidth, node.clientHeight)
       chart.timeScale().fitContent()
     }
-    fit()
+    refreshChart.current = (next, events) => {
+      const first = !points.length
+      points = next
+      fills = events
+      series.setData(points)
+      overlay?.setMarkers(fills)
+      if (first) fit()
+      setHover((value) => value && points.find((p) => p.time === value.time))
+    }
     const observer = new ResizeObserver(fit)
     observer.observe(node)
-    chart.subscribeCrosshairMove(({ time }) => setHover(time ? bars.find((b) => b.time === time) : undefined))
+    chart.subscribeCrosshairMove(({ time }) => setHover(time ? points.find((b) => b.time === time) : undefined))
     chart.subscribeClick(({ hoveredInfo }) => {
       const hoveredObjectId = hoveredInfo?.objectId
       if (typeof hoveredObjectId !== 'string' || busy) return
-      if (markers.some((m) => m.id === hoveredObjectId)) {
+      if (fills.some((m) => m.id === hoveredObjectId)) {
         seek(Number(hoveredObjectId), historical ? undefined : lastEvent)
       }
     })
     return () => {
+      refreshChart.current = undefined
       observer.disconnect()
       chart.remove()
       setHover(undefined)
     }
+  }, [hasBars, interval, candles, trades, stop, seek, lastEvent, historical, busy])
+
+  // Reuse the canvas and viewport as the monitor supplies new observations.
+  useLayoutEffect(() => {
+    refreshChart.current?.(bars, markers)
   }, [bars, markers, candles, trades, stop, seek, lastEvent, historical, busy])
 
   return (
@@ -202,7 +230,7 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
           <SymbolMark />
           <div>
             <h1>{instrument}</h1>
-            <span>Luma Systems</span>
+            <span>{iex ? 'IEX · single venue' : feed ? 'Disconnect drill' : 'Luma Systems'}</span>
           </div>
         </div>
         <div className="last-price">
@@ -213,7 +241,7 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
             </span>
           )}
         </div>
-        <div className="spread" aria-label="Synthetic quote">
+        <div className="spread" aria-label={iex ? 'IEX single-venue quote' : 'Synthetic quote'}>
           <div className="bid">
             Bid <b>{price(quote?.bid)}</b>
           </div>
@@ -251,7 +279,13 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
           </Button>
         </Hint>
         <div className="grow" />
-        {!historical && (
+        {feed && (
+          <span className={current ? 'feed-state positive' : 'feed-state carried'}>
+            {current && stop ? <ShieldCheck /> : <Radio />}
+            {current ? (stop ? 'Stop monitored' : 'Quotes current') : serviceReady ? 'Quotes paused' : 'Awaiting service'}
+          </span>
+        )}
+        {!historical && !feed && (
           <Button
             className="advance"
             size="sm"
@@ -274,8 +308,9 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
       </div>
       <div className="quote-info">
         <span>
-          Synthetic · {quote ? `${day(quote.observed_at)} · ${utc(quote.observed_at)} UTC` : 'No quote'}
+          {iex ? 'Alpaca IEX' : 'Synthetic'} · {quote ? `${day(quote.observed_at)} · ${utc(quote.observed_at)} UTC` : 'No quote'}
         </span>
+        {quote?.sizes && <span>Bid / ask size · {quote.sizes.bid} / {quote.sizes.ask} shares</span>}
         {displayed && (
           <span className="ohlc" aria-label="Bid bar">
             {(['open', 'high', 'low', 'close'] as const).map((field) => (
@@ -286,6 +321,7 @@ export function Market({ frame, instrument, writable, busy, advance }: ChartProp
           </span>
         )}
         {frame?.quote_status === 'CARRIED' && <b className="carried">Carried bid · stale</b>}
+        {frame?.quote_status === 'STALE' && <b className="carried">Stale quote</b>}
       </div>
       <div className="plot">
         <div

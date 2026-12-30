@@ -11,6 +11,7 @@ distinguishes available code from the [proposed structure](../docs/design/plan.m
 | Evidence, sizing and validation | `domain/`, `application/premarket_preparation.py` | Unit, contract and integration |
 | Synthetic Folio fills, settlement and offline replay | `folio/` | Folio ledger, journal and statement |
 | Local Folio client and transport | `folio/server.py`, `folio/workbench.py`, `folio/views.py`, checkout `web/src/` | Folio API and browser checks |
+| Folio quote access, recovery and stop protection | `adapters/alpaca_quotes.py`, `folio/probe.py`, `folio/quotes.py`, `folio/monitor.py`, `folio/monitored_book.py` | IEX adapter, probe, quote recovery and monitor tests |
 | Publication and historical replay | `application/publication_service.py`, `adapters/filesystem.py`, `application/replay_service.py` | Application and failure injection |
 | Generic runtime and tools | `agent/` | Agent and model boundaries |
 | Benchmarks and release evidence | `evals/`, `evaluation/` | Evals, evaluation and release boundaries |

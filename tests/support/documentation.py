@@ -15,8 +15,16 @@ def copy_docs_root(root: Path) -> Path:
             root / directory,
             ignore=ignore_patterns("__pycache__", "*.egg-info"),
         )
-    for name in ("AGENTS.md", "pyproject.toml", "README.md", "tests/AGENTS.md", "scripts/dev.py"):
-        (root / name).parent.mkdir(exist_ok=True)
+    for name in (
+        "AGENTS.md",
+        "pyproject.toml",
+        "README.md",
+        "tests/AGENTS.md",
+        "scripts/dev.py",
+        "tests/adapters/test_alpaca_quotes.py",
+        "web/tests/monitor.spec.ts",
+    ):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         copyfile(ROOT / name, root / name)
     # A missing fixture must not accidentally satisfy a negative test.
     assert validate_documentation(root) == ()

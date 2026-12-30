@@ -1,9 +1,9 @@
-"""Immutable internal records for one synthetic common stock and a USD cash book."""
+"""Immutable internal records for a single-instrument USD simulation."""
 
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 from decimal import (
     ROUND_HALF_EVEN,
     Context,
@@ -101,14 +101,14 @@ class Session(_Frozen):
             or self.opens_at.date() != self.closes_at.date()
             or self.opens_at.weekday() >= 5
         ):
-            raise ValueError("expected a single regular synthetic weekday session")
+            raise ValueError("expected a single regular weekday session")
         return self
 
 
 class Profile(_Frozen):
     """All economic inputs are explicit. No external configuration is consulted."""
 
-    profile: Literal["folio-synthetic-v1"] = "folio-synthetic-v1"
+    profile: Literal["folio-synthetic-v1", "folio-iex-paper-v1"] = "folio-synthetic-v1"
     currency: Literal["USD"] = "USD"
     portfolio_id: Identifier
     instrument_id: Identifier
@@ -122,29 +122,75 @@ class Profile(_Frozen):
     sessions: Annotated[tuple[Session, ...], Field(min_length=1, max_length=64)]
     settlement_dates: Annotated[tuple[date, ...], Field(min_length=1, max_length=128)]
 
+    @property
+    def source(self) -> Literal["SYNTHETIC", "ALPACA_IEX"]:
+        return "ALPACA_IEX" if self.profile == "folio-iex-paper-v1" else "SYNTHETIC"
+
     @model_validator(mode="after")
     def ordered_calendars(self) -> Self:
         days = tuple(s.opens_at.date() for s in self.sessions)
         for dates in (days, self.settlement_dates):
             if tuple(sorted(set(dates))) != dates or any(d.weekday() >= 5 for d in dates):
                 raise ValueError("calendar dates must be unique increasing weekdays")
+        if self.source == "ALPACA_IEX" and (
+            self.max_quote_age_seconds > 5
+            or not re.fullmatch(r"[A-Z][A-Z0-9]{0,9}", self.instrument_id)
+            or self.funded_at > self.sessions[0].opens_at
+            or self.settlement_dates[0] > days[0]
+            or self.settlement_dates[-1] <= days[-1]
+        ):
+            raise ValueError("invalid monitored instrument, freshness or calendar coverage")
         return self
 
 
-class Quote(_Frozen):
-    source: Literal["SYNTHETIC"] = "SYNTHETIC"
+class Sizes(_Frozen):
+    unit: Literal["SHARES"] = "SHARES"
+    bid: Quantity
+    ask: Quantity
+
+
+def timestamp(at: datetime, submicro_ns: int = 0) -> str:
+    return f"{at:%Y-%m-%dT%H:%M:%S.%f}{submicro_ns:03d}Z"
+
+
+class Observation(_Frozen):
+    """A raw two-sided quote, independent of the ledger's command sequence."""
+
+    source: Literal["SYNTHETIC", "ALPACA_IEX"] = "SYNTHETIC"
     basis: Literal["RAW"] = "RAW"
     instrument_id: Identifier
-    sequence: Annotated[int, Field(gt=0, le=1_000_000_000)]
     observed_at: UtcDatetime
     bid: Price
     ask: Price
+    sizes: Sizes | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Preserve the REST timestamp's last three digits without changing P1/P2 receipts.
+    submicro_ns: int = Field(default=0, ge=0, le=999, exclude_if=lambda value: value == 0)
+
+    @property
+    def stamp(self) -> str:
+        return timestamp(self.observed_at, self.submicro_ns)
+
+    def numbered(self, sequence: int) -> Quote:
+        return Quote(**self.model_dump(exclude={"sequence"}), sequence=sequence)
 
     @model_validator(mode="after")
     def uncrossed(self) -> Self:
         if self.bid > self.ask:
-            raise ValueError("crossed synthetic quote")
+            raise ValueError("crossed quote")
+        if self.source == "SYNTHETIC" and (self.sizes or self.submicro_ns):
+            raise ValueError("unexpected provider attributes on a synthetic quote")
+        if self.source == "ALPACA_IEX" and (
+            self.sizes is None or self.observed_at.date() < date(2025, 11, 3)
+        ):
+            raise ValueError("IEX requires verified share units")
         return self
+
+
+class Quote(Observation):
+    sequence: Annotated[int, Field(gt=0, le=1_000_000_000)]
+
+    def observation(self) -> Observation:
+        return Observation.model_validate(self.model_dump(exclude={"sequence"}))
 
 
 class Buy(_Frozen):
@@ -168,7 +214,7 @@ class Watch(_Frozen):
 
 
 class Settle(_Frozen):
-    """The final quote expected before this transfer according to the synthetic tape."""
+    """The final ledger quote expected before this settlement transfer."""
 
     kind: Literal["SETTLE"] = "SETTLE"
     through_sequence: Annotated[int, Field(ge=0, le=1_000_000_000)]
@@ -237,6 +283,8 @@ Reason = Literal[
     "SETTLEMENT_REQUIRED",
     "CALENDAR_UNAVAILABLE",
     "WRONG_INSTRUMENT",
+    "WRONG_FEED",
+    "INSUFFICIENT_SIZE",
     "OLD_QUOTE",
     "QUOTE_GAP",
     "FUTURE_QUOTE",

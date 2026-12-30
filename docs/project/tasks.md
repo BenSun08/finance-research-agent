@@ -18,8 +18,11 @@ Short names still work across directories.
 **Folio** — P1 [synthetic ledger](#synthetic-ledger-scope) and P2
 [synthetic workbench](#synthetic-workbench-scope) complete. [Run the client](../guides/quickstart.md#folio-workbench)
 or reproduce the [statement](../guides/quickstart.md#folio-synthetic-ledger).
-The next independent step is P3 source and recovery validation. See the
-[Folio handoff](#folio-handoff). Keep the [seven readiness items](checklist.md#implementation-readiness)
+P3 [monitored recovery](#monitored-recovery-scope) is implemented with an
+offline drill. Target-host quote access and retention authorization remain
+open. Repeat the [read-only check](../guides/quickstart.md#check-iex-access)
+with the intended local credentials. See the [Folio handoff](#folio-handoff).
+Keep the [seven readiness items](checklist.md#implementation-readiness)
 open until their respective evidence exists. For a specific execution task use
 `python3 -m scripts.dev read tasks T005` with its ID.
 
@@ -38,11 +41,11 @@ and its replay semantics still apply to the original design.
 3. **P2 COMPLETE** The [local workbench](#synthetic-workbench-scope) covers
    the synthetic chart, balances, position controls, ticket review, explicit
    confirmation and receipt-linked replay through a loopback service.
-4. **P3** Validate existing regular-session quote entitlements, size units,
-   retention and same-feed historical recovery. Label IEX single-venue coverage.
-   Use ask for buys and bid for sells. Block stale quotes (initial threshold
-   five seconds). Continue stop monitoring while the local service runs. After
-   downtime, reconcile missing quotes before resuming affected operations.
+4. **P3 IN_PROGRESS** The [monitor and drill](#monitored-recovery-scope)
+   cover quote expiry, service-owned protection, same-feed recovery and replay.
+   The [source check](../design/research.md#folio-quote-evidence) observed
+   IEX latest and historical access through a separate connector. Local
+   account access and rights for persistence and replay remain unverified.
 5. **P4** Verify Work separately. Preserve original advice and user edits,
    including the example of reducing a five-share suggestion to four. Manual
    actions and adopted suggestions share risk checks and human confirmation.
@@ -92,7 +95,29 @@ The Chromium scenarios in `web/tests/` use isolated loopback books for the
 ticket, position controls, recovery, replay and narrow layouts. See the
 [verification commands](../guides/quickstart.md#folio-workbench). Local Linux
 checks leave macOS operation, production feeds, continuous protection, policy
-controls and Work integration open.
+controls and Work integration open for that scope.
+
+### Monitored recovery scope
+
+P3 builds on P2 at `9d10c59`. The [probe](../../src/finance_research_agent/folio/probe.py)
+separates fresh quotes, recent history, a prior session and unverified retention.
+The [monitor](../../src/finance_research_agent/folio/monitor.py) checks IEX
+single-venue quotes or the isolated disconnect drill. It enforces regular
+hours, a five-second maximum quote age, bid/ask sides, displayed size and
+manual confirmation. A service restart resumes from a verified checkpoint.
+Only existing protection can initiate an unattended simulated sale.
+
+The [adapter](../../tests/adapters/test_alpaca_quotes.py), [probe](../../tests/folio/test_probe.py),
+[reconciliation](../../tests/folio/test_quote_recovery.py), [monitor](../../tests/folio/test_monitor.py)
+and [service](../../tests/folio/test_monitor_service.py) tests use synthetic
+data. They exercise missing pages and interior bids, bidirectional checks,
+nanosecond ordering, a rebound, a stop racing a manual sale, write rollback,
+process termination mid-transaction, restart, closing time and settlement.
+The [browser drill](../../web/tests/monitor.spec.ts) verifies blocked controls,
+tab closure, one recovered stop at USD 94 for six shares and read-only replay.
+P2's funding and command bytes remain unchanged. See the [runbook](../guides/operations.md#folio-quote-recovery)
+for unresolved gaps, calendar bounds and rollback. Linux checks do not
+close macOS, production, provider retention or Work evidence.
 
 ## Current delivery
 
@@ -122,6 +147,7 @@ current CI, installed-host, live-source or personal-graduation claim.
 | Full-source research conformance | DEFERRED | Existing readiness model requires separately approved source scope |
 | Synthetic Folio ledger and offline replay | IMPLEMENTED | [P1 evidence](#synthetic-ledger-scope) |
 | Local synthetic Folio browser workbench | IMPLEMENTED | [P2 evidence](#synthetic-workbench-scope) |
+| Optional Folio quote monitor and disconnect drill | IMPLEMENTED | [P3 simulation](#monitored-recovery-scope), target-host rights pending |
 | Actual Work integration, six-role loop, production simulator and dashboard | NOT_STARTED | No production implementation established in D0 |
 | Installed-host checks, live smoke and personal elapsed-day graduation | NOT_ESTABLISHED_HERE | Require their own verified/operator evidence; local checks do not substitute |
 
@@ -131,6 +157,7 @@ current CI, installed-host, live-source or personal-graduation claim.
 | --- | --- | --- |
 | [Client architecture](../design/plan.md#folio-client-stack) | COMPLETE | Stack selected for the local web client. See [FR-08](../design/spec.md#fr-08-dashboard-and-controls) and the [transport contract](../design/contracts.md#folio-web-transport). |
 | Synthetic browser implementation | COMPLETE | [P2 scope](#synthetic-workbench-scope) with a manually advanced clock and isolated SQLite book. |
+| Regular-session quotes and recovery | IN_PROGRESS | [P3 scope](#monitored-recovery-scope). Verify the operator's live access and retention rights. |
 | Production dashboard | NOT_STARTED | T076–T080 require the full lifecycle, policy controls and local target evidence. |
 | Native desktop package | DEFERRED | Revisit Tauri 2 after the web client is usable and a native requirement is identified. |
 

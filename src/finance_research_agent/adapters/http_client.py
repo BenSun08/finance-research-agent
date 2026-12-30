@@ -179,7 +179,9 @@ class _DeadlineNetworkStream(httpcore.NetworkStream):
         self._budget.run(lambda limit: self._stream.write(buffer, limit), timeout)
 
     def start_tls(
-        self, ssl_context: ssl.SSLContext, server_hostname: str | None = None,
+        self,
+        ssl_context: ssl.SSLContext,
+        server_hostname: str | None = None,
         timeout: float | None = None,
     ) -> httpcore.NetworkStream:
         stream = self._budget.run(
@@ -222,7 +224,8 @@ class _PinnedNetworkBackend(httpcore.NetworkBackend):
             stream = self._deadline_budget.run(
                 lambda limit: self._delegate.connect_tcp(
                     self._addresses[0], port, limit, local_address, socket_options
-                ), timeout,
+                ),
+                timeout,
             )
             return _DeadlineNetworkStream(stream, self._deadline_budget)
         return self._delegate.connect_tcp(
@@ -262,7 +265,10 @@ class _PinnedResponseStream(httpx.SyncByteStream):
 
 class _PinnedHTTPTransport(httpx.BaseTransport):
     def __init__(
-        self, addresses: tuple[str, ...], *, deadline_budget: _DeadlineBudget | None = None,
+        self,
+        addresses: tuple[str, ...],
+        *,
+        deadline_budget: _DeadlineBudget | None = None,
     ) -> None:
         self._pool = httpcore.ConnectionPool(
             network_backend=_PinnedNetworkBackend(addresses, deadline_budget=deadline_budget),
@@ -454,7 +460,10 @@ class SafeHttpClient:
         self._pending_resolution: _PendingResolution | None = None
 
     def _resolve_addresses(
-        self, host: str, port: int, deadline: datetime | None,
+        self,
+        host: str,
+        port: int,
+        deadline: datetime | None,
     ) -> tuple[str, ...]:
         if self._run_deadline is None:
             return self._resolver(host, port)
@@ -498,7 +507,9 @@ class SafeHttpClient:
         return url
 
     def _validate_request(
-        self, request: AllowedRequest, deadline: datetime | None = None,
+        self,
+        request: AllowedRequest,
+        deadline: datetime | None = None,
     ) -> tuple[str, tuple[str, ...]]:
         """Validate a request and retain the addresses for the actual connection."""
 
@@ -684,8 +695,13 @@ class SafeHttpClient:
                             attempts=attempt,
                         )
                 except (
-                    httpx.TimeoutException, httpx.ConnectError, httpx.NetworkError,
-                    httpcore.TimeoutException, httpcore.NetworkError, httpcore.ProtocolError,
+                    httpx.TimeoutException,
+                    httpx.ConnectError,
+                    httpx.NetworkError,
+                    httpx.RemoteProtocolError,
+                    httpcore.TimeoutException,
+                    httpcore.NetworkError,
+                    httpcore.ProtocolError,
                 ):
                     if self._run_deadline is not None and self._clock() >= deadline:
                         raise RequestDeadlineExceeded("request deadline exceeded") from None
@@ -701,6 +717,9 @@ class SafeHttpClient:
                         deadline,
                     )
                     attempt += 1
+                except httpx.HTTPError:
+                    # Protocol and decoding failures can include private header values.
+                    raise RequestRejected("invalid HTTP exchange") from None
         raise RequestRejected("request retries exhausted")
 
     def _read_before_deadline(self, chunks: Iterator[bytes], deadline: datetime) -> Iterator[bytes]:

@@ -30,6 +30,21 @@ function Review({
   const side = buy ? 'buy' : 'sell'
   const changed = review.before.version !== frame.account.version
   const due = event.state.lots.at(-1)?.due
+  const priced = event.state.last_quote
+  const latest = frame.account.last_quote
+  const moved = priced?.bid !== latest?.bid || priced?.ask !== latest?.ask
+  const [expired, setExpired] = useState(false)
+  useEffect(() => {
+    if (!frame.monitor || !priced) return
+    if (frame.monitor.status !== 'CURRENT' || moved) {
+      setExpired(true)
+      return
+    }
+    const age = Date.parse(event.recorded_at) - Date.parse(priced.observed_at)
+    const end = review.requestedAt + frame.profile.max_quote_age_seconds * 1000 - age
+    const timer = window.setTimeout(() => setExpired(true), Math.max(0, end - performance.now()))
+    return () => window.clearTimeout(timer)
+  }, [event, frame.monitor, frame.profile, moved, priced, review.requestedAt])
   return (
     <Modal
       open
@@ -63,14 +78,18 @@ function Review({
           The account changed. Close this review and check the new order.
         </p>
       )}
-      {!writable && !busy && !changed && <p className="warning">Waiting for the current account.</p>}
+      {!changed && (expired || moved) ? (
+        <p role="alert" className="warning">
+          Quote changed or expired. Close this review and check the latest spread.
+        </p>
+      ) : !writable && !busy && !changed && <p className="warning">Waiting for the current account.</p>}
       <div className="actions">
         <Button variant="outline" disabled={busy} onClick={close}>
           Cancel
         </Button>
         <Button
           variant={buy ? 'primary' : 'sell'}
-          disabled={changed || !writable}
+          disabled={changed || moved || expired || !writable}
           onClick={async () => {
             await confirm(command_id)
             close()
@@ -83,7 +102,7 @@ function Review({
   )
 }
 
-function useEstimate(ticket: Ticket, active: boolean) {
+function useEstimate(ticket: Ticket, active: boolean, quoteKey?: string) {
   const [ready, setReady] = useState('')
   const key = JSON.stringify(ticket)
   useEffect(() => {
@@ -91,7 +110,7 @@ function useEstimate(ticket: Ticket, active: boolean) {
     return () => window.clearTimeout(timer)
   }, [key])
   const result = useQuery({
-    queryKey: ['preview', ticket],
+    queryKey: ['preview', ticket, quoteKey],
     queryFn: () => api.preview(ticket),
     enabled: active && key === ready,
     gcTime: 0,
@@ -117,11 +136,13 @@ export function OrderTicket(props: OrderProps) {
   const estimate = useEstimate(
     { expected_version: account.version, side, quantity: qty, stop },
     active && !review,
+    frame.monitor && quote ? quote.observed_at + '/' + (quote.submicro_ns ?? 0) : undefined,
   )
   const preview = active ? estimate.data : null
   let issue = ''
-  if (frame.at_capacity) issue = 'Journal full. Replay remains available.'
-  else if (frame.quote_status !== 'CURRENT') issue = 'Advance to a current quote before trading.'
+  if (frame.at_capacity) issue = 'No space for new orders. Replay remains available.'
+  else if (frame.quote_status !== 'CURRENT')
+    issue = frame.monitor ? 'Order entry paused until quotes are verified.' : 'Advance to a current quote before trading.'
   else if (!validQuantity) issue = 'Enter a positive whole number of shares.'
   else if (!validStop && draft.stop) issue = 'Enter a positive price with up to 8 decimal places.'
   else if (estimate.error)

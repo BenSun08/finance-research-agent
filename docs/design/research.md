@@ -21,6 +21,51 @@ can change; the actual environment spike remains required.
 | [SEC T+1 investor bulletin](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/new-t1-settlement-cycle-what-investors-need-know-investor-bulletin) | Reviewed on 2026-10-19: applicable U.S. stock and ETF transactions settle one business day after the trade. FR-01 adopts T+1 for the simulator; restricting buy fills to settled cash is a separately approved product policy, not a claim that the bulletin mandates that restriction for every brokerage account. |
 | [SEC stock-split glossary](https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-split), [dividend entitlement](https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and), [reverse splits](https://www.investor.gov/introduction-investing/investing-basics/glossary/reverse-stock-splits) | Reviewed on 2026-10-20: splits change share quantities; dividend entitlement and payment dates are distinct; reverse splits can involve cash in lieu of fractional shares. The simulator's supported-event scope, raw-price accounting and unresolved-event policy were approved on 2026-10-21 in FR-06. Verify event-specific terms rather than infer missing cash entitlements. |
 
+## Folio quote evidence
+
+P3 evaluated the existing Alpaca market-data source on 2026-12-29. The
+research adapter's premarket inputs and adjusted daily bars cannot establish
+regular-session bid/ask access or an intraday recovery path.
+
+| Question | Evidence and limit |
+| --- | --- |
+| Which feed? | The [subscription overview](https://docs.alpaca.markets/us/docs/about-market-data-api) and [market data FAQ](https://docs.alpaca.markets/us/docs/market-data-faq) distinguish IEX, a single exchange, from consolidated SIP and delayed data. Pin IEX on both requests. A public plan description cannot establish account access. |
+| What units? | Alpaca's [size change](https://docs.alpaca.markets/us/changelog/marketdata-bid-and-ask-size-display-change) and [market data guidance](https://github.com/alpacahq/alpaca-skills/blob/main/skills/broker-api/market-data/SKILL.md) specify shares from 2025-11-03. The [streaming guide](https://docs.alpaca.markets/us/docs/real-time-stock-pricing-data) still describes round lots. Use the REST pair, reject older observations and never multiply current sizes by 100. |
+| How to backfill? | The [latest quote](https://docs.alpaca.markets/us/reference/stocklatestquotesingle-1) and [historical quotes](https://docs.alpaca.markets/us/reference/stockquotes-1) support an explicit feed. Historical start and end are inclusive. Follow every page token even on a short page. Use `asof=-` to prevent automatic ticker remapping. |
+| Can the book retain quotes? | API access and the [customer agreement](https://files.alpaca.markets/disclosures/library/AcctAppMarginAndCustAgmt.pdf) alone do not prove permission for this local storage and replay use. Verify the applicable data terms, including display, retention and any deletion obligations, before enabling the private book. |
+
+**Connected-source observations.** A read-only SPY check with the market
+clock open returned two current IEX quotes, with both venues V, within the
+five-second threshold. A recent historical query matched both snapshots
+across all exposed fields. The ascending and reversed descending results
+agreed on 69 records. At connector microsecond precision, an exact displayed
+end time initially yielded 68 records without the right anchor. Extending
+that diagnostic bound by one microsecond exposed the match. Five adjacent
+pairs shared displayed timestamps with different contents. The local adapter
+therefore retains nanosecond precision and rejects ambiguous ties. It never
+widens a trading interval to accept a different quote. During recovery the
+service compares both directions to detect one-sided omissions even when
+the first and last observations agree.
+
+Previous-session and older IEX samples were accessible. Comparing regular
+session SPY and F sizes on 2025-10-31 and 2025-11-04 showed a shift from
+unit increments to multiples of 40 and 100 respectively, consistent with the
+documented change. The market clock also showed closed while the latest
+endpoint returned a new extended-hours quote. A descending history query
+bounded just before the close returned a regular-session observation.
+No raw provider payloads or account identifiers are needed to record these
+results. Finite samples cannot prove complete retention or detect every
+silent omission inside an interval.
+
+**Local operator evidence remains open.** The independent
+[local probe](../guides/quickstart.md#check-iex-access) reported
+`CREDENTIALS_MISSING`. The validation environment also restricted market
+data egress. The connected-source result cannot establish the local key's
+rights, WebSocket subscription, sustained throughput or storage license.
+SIP checks produced inconclusive connector errors. No fallback, purchase
+or account change followed. Repeat the probe on the target host and verify
+storage rights before relying on [monitored recovery](contracts.md#monitored-folio-profile).
+
 ## Approved decisions
 
 The user confirmed the target and the documentation pass after the design
@@ -51,8 +96,9 @@ invitation to fill it with an assumption.
 ## Technical decisions from planning
 
 The table captures the daily profile's proposed design for T01–T05 review.
-Folio also selects SQLite for local storage. Transaction and recovery tests
-remain pending. The [contracts](contracts.md#target-interface-boundary)
+The [bounded Folio books](data-model.md#monitored-quote-checkpoint) exercise
+SQLite transactions and recovery separately. The daily lifecycle still needs
+its own tests. The [contracts](contracts.md#target-interface-boundary)
 and [data model](data-model.md#versioned-target-records) own the detailed rules.
 
 | Question | Decision | Rationale | Alternatives considered |

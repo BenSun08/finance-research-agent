@@ -119,6 +119,86 @@ runner defaults to `/usr/bin/chromium` when available or Playwright's installed
 Chromium. `FOLIO_PYTHON` can select an absolute path to a configured interpreter.
 The research commands and Python verification run independently of this build.
 
+## Folio quote monitor
+
+Build the [workbench](#folio-workbench) first. Stop any service on the selected
+port. All three modes are local simulations. The no-flag default remains P2.
+The drill needs no data provider or credentials.
+
+```bash
+.venv/bin/python -m finance_research_agent.folio.server --monitor-demo
+```
+
+Open `http://127.0.0.1:8765/`. The separate book in `local-data/folio-drill/`
+starts with six shares. Leave it untouched. The quote freezes at second 8,
+expires after another five seconds and the source disconnects at second 17.
+The browser can be closed. The simulated bid touches USD 94 at second 20
+and rebounds before reconnection. After the retry, **Orders** shows one stop
+receipt for six shares, USD 563 net proceeds and USD 1,969 equity. Compare
+event time and **Recorded** in replay. Restart with the same directory to
+exercise downtime, or supply a fresh `--data-dir` to start a new drill.
+
+### Check IEX access
+
+Use the [existing credential sources](operations.md#operator-evidence-and-live-smoke)
+on the machine that will run the service. Keep `ALPACA_API_KEY` and
+`ALPACA_API_SECRET` out of commands, browser code and configuration JSON.
+During a regular XNYS session, opt into a bounded, read-only check.
+
+```bash
+.venv/bin/python -m finance_research_agent.folio.probe --live --symbol SPY
+```
+
+Exit 0 requires a fresh IEX quote, matching ascending and descending history
+between two distinct recent quotes and a matching prior-session sample. Exit 2
+means one or more checks remain unresolved. The probe prints times, counts,
+hashes and reason codes. It creates no journal and prints no raw prices.
+The [evidence and limitations](../design/research.md#folio-quote-evidence)
+explain why these observations do not grant retention rights.
+
+### Run a monitored paper book
+
+Only proceed with authorization to display, store and replay the required
+observations. The service requires an explicit `ALLOWED` declaration.
+Use a private file such as `private-config/folio-iex.json` with mode `0600`
+outside the web build. The following example has illustrative account
+inputs and a fixed two-session window. Supply the intended risk limits,
+regular sessions and independent settlement dates before first use.
+
+```json
+{
+  "licensed_content_persistence": "ALLOWED",
+  "book": {
+    "profile": "folio-iex-paper-v1",
+    "portfolio_id": "paper-example",
+    "instrument_id": "SPY",
+    "funded_at": "2026-12-30T14:30:00Z",
+    "capital": "2000.00",
+    "fee": "1.00",
+    "slippage_bps": 0,
+    "max_exposure": "2000.00",
+    "max_stop_risk": "150.00",
+    "max_quote_age_seconds": 5,
+    "sessions": [
+      {"opens_at": "2026-12-30T14:30:00Z", "closes_at": "2026-12-30T21:00:00Z"},
+      {"opens_at": "2026-12-31T14:30:00Z", "closes_at": "2026-12-31T21:00:00Z"}
+    ],
+    "settlement_dates": ["2026-12-30", "2026-12-31", "2027-01-04"]
+  }
+}
+```
+
+```bash
+.venv/bin/python -m finance_research_agent.folio.server --iex-profile private-config/folio-iex.json
+```
+
+The separate `local-data/folio-iex/` book starts flat. The header identifies
+the service connection. Check **IEX · single venue**, the source time,
+displayed share sizes and **Simulation rules** before reviewing a ticket.
+The last verified bid can remain visible when trading is blocked. Only
+explicitly confirmed orders change exposure, apart from existing protective
+stops. Plan for the [calendar and recovery limits](operations.md#folio-quote-recovery).
+
 ## Diagnostic CLI
 
 The installed CLI supports these commands:

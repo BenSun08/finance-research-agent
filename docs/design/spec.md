@@ -71,8 +71,18 @@ existing confirmed protective stop can act during unattended quote recovery.
 Replay is read-only. The [offline profile](contracts.md#folio-synthetic-profile)
 starts with sample instructions and accepts explicitly confirmed browser
 tickets against the displayed synthetic spread. Only a manual clock step
-introduces another market observation. Production authorization, source
-entitlements, continuous monitoring and Work suggestions need separate evidence.
+introduces another observation in that mode.
+
+The [monitored simulation](contracts.md#monitored-folio-profile) adds a
+service-owned clock. Show the venue and the age or expiry of the last verified
+quote. Reject new tickets and confirmations on stale quotes (over five seconds
+by default), outside regular hours, or while recovery is incomplete. Buy at
+the ask and sell at the bid before configured costs. Never infer a fill from a
+bar, a later rebound or another feed. Check the first eligible bid at or below
+the existing stop, including after a disconnect or process restart. A closed
+tab leaves the service running. Preserve separate event and recording times.
+Account-specific access and retention, production authorization and Work
+suggestions still require [independent evidence](research.md#folio-quote-evidence).
 
 ## User scenarios
 

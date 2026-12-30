@@ -1,1 +1,1 @@
-"""Isolated, synthetic Folio simulations. No provider, brokerage or host interface."""
+"""Local Folio simulations with optional read-only quotes and no brokerage interface."""

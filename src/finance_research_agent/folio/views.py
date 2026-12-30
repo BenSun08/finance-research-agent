@@ -52,6 +52,24 @@ class Point(View):
     equity: Money
 
 
+type MonitorStatus = Literal[
+    "CURRENT", "STALE", "DISCONNECTED", "RECOVERING", "OUTSIDE_SESSION", "BLOCKED"
+]
+
+
+class Monitor(View):
+    status: MonitorStatus
+    reason: str | None
+    checked_at: UtcDatetime | None
+    through: UtcDatetime | None
+    expires_in_ms: int
+
+
+class Bid(View):
+    at: UtcDatetime
+    bid: Price
+
+
 class Frame(View):
     profile: Profile
     cursor: int
@@ -61,11 +79,13 @@ class Frame(View):
     previous: Balance | None
     protection_event: int | None
     timeline: tuple[Point, ...]
-    quote_status: Literal["CURRENT", "CARRIED", "UNAVAILABLE"]
+    quote_status: Literal["CURRENT", "CARRIED", "UNAVAILABLE", "STALE"]
     change: Money | None
     change_percent: Money | None
     next_step: Literal["WATCH", "SETTLE"] | None
     at_capacity: bool
+    monitor: Monitor | None = None
+    recent_bids: tuple[Bid, ...] = ()
 
 
 class Update(View):
@@ -73,6 +93,7 @@ class Update(View):
     version: int
     quote: Quote | None
     health: Literal["OK"] = "OK"
+    monitor: Monitor | None = None
 
 
 def _rounded(value: Decimal) -> Decimal:
@@ -119,9 +140,23 @@ def _point(row: Receipt) -> Point:
     )
 
 
-def project(rows: tuple[Receipt, ...], *, historical: bool) -> Frame:
+def project(
+    rows: tuple[Receipt, ...],
+    *,
+    historical: bool,
+    monitor: Monitor | None = None,
+    mark: Quote | None = None,
+    recent_bids: tuple[Bid, ...] = (),
+) -> Frame:
     """The caller must cut off the prefix before projecting any numbers or controls."""
     state = rows[-1].state
+    profile = rows[0].request
+    if not isinstance(profile, Profile):
+        raise journal.IntegrityFailure("missing funding profile")
+    if historical and (monitor or mark or recent_bids):
+        raise ValueError("live observation in a historical view")
+    if mark is not None:
+        state = state.model_copy(update={"last_quote": mark})
     last = state.last_quote
     timeline = tuple(map(_point, rows))
     # Increases and partial sales retain the opening order's protection.
@@ -134,16 +169,18 @@ def project(rows: tuple[Receipt, ...], *, historical: bool) -> Frame:
             if rows[i].kind == "BUY" and rows[i - 1].state.shares == 0
         )
     change = percent = None
-    if last:
-        opening = next(p.bid for p in timeline if p.bid and p.at.date() == last.observed_at.date())
+    if last and profile.source == "SYNTHETIC":
+        opening = next(
+            (p.bid for p in timeline if p.bid and p.at.date() == last.observed_at.date()), last.bid
+        )
         with localcontext(ARITHMETIC):
             delta = last.bid - opening
             change = _rounded(delta)
             percent = _rounded(delta * 100 / opening)
     full = len(rows) >= journal.MAX_RECORDS
-    step = None if historical or full else tape.next_step(state, "next")
+    step = None if historical or full or monitor else tape.next_step(state, "next")
     return Frame(
-        profile=tape.PROFILE,
+        profile=profile,
         cursor=len(rows),
         historical=historical,
         account=account(state),
@@ -153,6 +190,8 @@ def project(rows: tuple[Receipt, ...], *, historical: bool) -> Frame:
         timeline=timeline,
         quote_status="UNAVAILABLE"
         if not last
+        else "STALE"
+        if monitor and monitor.status != "CURRENT"
         else "CARRIED"
         if last.observed_at < state.effective_at
         else "CURRENT",
@@ -160,4 +199,6 @@ def project(rows: tuple[Receipt, ...], *, historical: bool) -> Frame:
         change_percent=percent,
         next_step=step.action.kind if step and step.action.kind in ("SETTLE", "WATCH") else None,
         at_capacity=full,
+        monitor=monitor,
+        recent_bids=recent_bids,
     )

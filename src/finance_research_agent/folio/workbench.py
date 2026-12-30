@@ -1,9 +1,10 @@
-"""Local synthetic session. Only the journal commits financial effects."""
+"""Local paper session. Only the journal commits financial effects."""
 
 from collections import OrderedDict
+from datetime import datetime
 from decimal import Decimal, localcontext
 from pathlib import Path
-from threading import Lock
+from threading import RLock
 from time import monotonic
 from typing import Annotated, Literal, Self
 from uuid import uuid4
@@ -12,7 +13,18 @@ from pydantic import Field, model_validator
 
 from . import journal, tape
 from .ledger import apply
-from .models import ARITHMETIC, Buy, Command, Money, Quantity, Receipt, Sell
+from .models import (
+    ARITHMETIC,
+    Balance,
+    Buy,
+    Command,
+    Money,
+    Profile,
+    Quantity,
+    Quote,
+    Receipt,
+    Sell,
+)
 from .views import Account, Frame, Update, View, account, project
 
 Version = Annotated[int, Field(ge=1, le=journal.MAX_RECORDS)]
@@ -59,10 +71,11 @@ class Unavailable(ValueError):
 
 
 class Workbench:
-    def __init__(self, book: journal.Journal):
+    def __init__(self, book: journal.Journal, profile: Profile = tape.PROFILE):
         self.book = book
+        self.profile = profile
         self._reviews: OrderedDict[str, tuple[float, Command]] = OrderedDict()
-        self._lock = Lock()
+        self._lock = RLock()
 
     @classmethod
     def open(cls, root: Path) -> Self:
@@ -76,7 +89,7 @@ class Workbench:
 
     def _history(self) -> tuple[Receipt, ...]:
         rows = self.book.replay()
-        if rows[0].request != tape.PROFILE:
+        if rows[0].request != self.profile:
             raise journal.IntegrityFailure("unexpected workbench profile")
         return rows
 
@@ -114,19 +127,24 @@ class Workbench:
         # A manual ticket samples the displayed spread again at the same
         # synthetic instant. It never consumes an unseen future price.
         quote = last.model_copy(update={"sequence": last.sequence + 1})
+        return self._review(ticket, state, quote, quote.observed_at)
+
+    def _review(
+        self, ticket: Ticket, state: Balance, quote: Quote, recorded_at: datetime
+    ) -> Preview:
         action: Buy | Sell
         if ticket.side == "BUY" and ticket.stop is not None:
             action = Buy(quote=quote, quantity=ticket.quantity, stop=Decimal(ticket.stop))
         else:
             action = Sell(quote=quote, quantity=ticket.quantity)
         request = Command(
-            portfolio_id=tape.PROFILE.portfolio_id,
+            portfolio_id=self.profile.portfolio_id,
             command_id=f"order-{uuid4().hex}",
             expected_version=ticket.expected_version,
             effective_at=quote.observed_at,
             action=action,
         )
-        result = apply(tape.PROFILE, state, request, recorded_at=request.effective_at)
+        result = apply(self.profile, state, request, recorded_at=recorded_at)
         if result.reason or not result.fill:
             raise Unavailable(result.reason or "QUOTE_UNAVAILABLE")
         with localcontext(ARITHMETIC):

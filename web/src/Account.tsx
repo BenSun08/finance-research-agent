@@ -2,7 +2,7 @@ import { useState } from 'react'
 import interLicense from '@fontsource-variable/inter/LICENSE?url'
 import { CircleHelp, FlaskConical, History, Info, LayoutDashboard, LockKeyhole, Radio } from 'lucide-react'
 import { useWorkspace } from './store'
-import type { Frame } from './api'
+import { feedIssue, type Frame } from './api'
 import type { Connection } from './session'
 import { day, shareCount, tone, usd, utc } from './format'
 import { Button, IconButton, Modal, Pair } from './ui/controls'
@@ -14,7 +14,7 @@ function Rules({ frame, close }: { frame: Frame; close: () => void }) {
       open
       close={close}
       title="Simulation rules"
-      description="One fictional stock. A local USD cash account."
+      description="One instrument. A local simulated USD cash account."
     >
       <dl className="details">
         <Pair label="Starting cash">{usd(policy.capital)}</Pair>
@@ -22,24 +22,39 @@ function Rules({ frame, close }: { frame: Frame; close: () => void }) {
         <Pair label="Slippage">{policy.slippage_bps} bps</Pair>
         <Pair label="Maximum exposure">{usd(policy.max_exposure)}</Pair>
         <Pair label="Maximum stop risk">{usd(policy.max_stop_risk)}</Pair>
+        {frame.monitor && (
+          <>
+            <Pair label="Maximum quote age">{policy.max_quote_age_seconds} s</Pair>
+            <Pair label="Feed status">{frame.monitor.status.replaceAll('_', ' ')}</Pair>
+            {frame.monitor.through && (
+              <Pair label="Verified through">
+                {day(frame.monitor.through)} · {utc(frame.monitor.through)} UTC
+              </Pair>
+            )}
+          </>
+        )}
       </dl>
       <div className="explanation">
         <p>
           Buy at the ask with settled cash. Sell at the bid. Sale proceeds settle on the next business day in
-          the sample calendar.
+          the configured calendar.
         </p>
         <p>
           A new position needs a protective stop below the bid. Adding shares keeps the same stop. A bid at or
           below it exits the entire position, even across a gap.
         </p>
-        <p>
-          Next quote advances a fixed synthetic clock. No prices arrive unattended. Replay reads saved
-          decisions and never changes the account.
-        </p>
-        <p>
-          This simulation has no broker, live data or Work connection. The journal holds up to 256 events
-          including sample quotes.
-        </p>
+        {frame.monitor ? (
+          <>
+            <p>{policy.profile === 'folio-iex-paper-v1'
+              ? 'Alpaca IEX covers one venue. Displayed sizes are in shares. A simulated fill requires sufficient size.'
+              : 'This synthetic drill pauses quotes, disconnects and recovers a brief drop to $94.'}</p>
+            <p>The local service checks bids while the browser is closed. A gap pauses orders until
+              same-feed history is reconciled. Only a confirmed stop can sell unattended.</p>
+          </>
+        ) : (
+          <p>Next quote advances a fixed synthetic clock. No prices arrive unattended.</p>
+        )}
+        <p>Replay is read-only. This simulation has no broker or Work connection.</p>
       </div>
       <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="attribution">
         TradingView Lightweight Charts™
@@ -96,7 +111,7 @@ export function Header({ frame, connection, busy }: HeaderProps) {
           </span>
           <span className={`connection ${connection.toLowerCase()}`} role="status">
             <i />
-            {connection}
+            <span>{frame.monitor && <span className="service-label">Service · </span>}{connection}</span>
           </span>
           <IconButton label="Simulation rules" onClick={() => setHelp(true)}>
             <CircleHelp />
@@ -135,7 +150,7 @@ type DetailsProps = { frame: Frame; close: () => void }
 function Equity({ frame, close }: DetailsProps) {
   const { horizon, seek } = useWorkspace()
   const a = frame.account
-  const at = frame.event.state.effective_at
+  const at = frame.monitor && a.last_quote ? a.last_quote.observed_at : frame.event.state.effective_at
   return (
     <Modal
       open
@@ -159,7 +174,7 @@ function Equity({ frame, close }: DetailsProps) {
         <Pair label="Realized P&L">{usd(a.realized, true)}</Pair>
         <Pair label="Unrealized P&L">{usd(a.unrealized, true)}</Pair>
       </dl>
-      {frame.quote_status === 'CARRIED' && a.last_quote && (
+      {frame.quote_status !== 'CURRENT' && a.last_quote && (
         <p className="warning">
           Valued at the last bid from {day(a.last_quote.observed_at)} · {utc(a.last_quote.observed_at)} UTC.
         </p>
@@ -262,8 +277,18 @@ export function Summary({ frame, busy }: { frame: Frame; busy: boolean }) {
   )
 }
 
-export function FrameStatus({ stale }: { stale: boolean }) {
+export function FrameStatus({ stale, frame }: { stale: boolean; frame: Frame }) {
   const { resume, cursor } = useWorkspace()
+  const feed = frame.monitor
+  if (!stale && cursor === null && feed && feed.status !== 'CURRENT') {
+    return (
+      <div className="banner stale" role="alert">
+        <Radio />
+        <span>{feedIssue(feed)} {frame.account.shares > 0 && 'Stop monitoring is pending.'}</span>
+        {feed.through && <small>Last verified · {day(feed.through)} · {utc(feed.through)} UTC</small>}
+      </div>
+    )
+  }
   if (cursor === null && !stale) return null
   return (
     <div className={stale ? 'banner stale' : 'banner replay'} role="status">

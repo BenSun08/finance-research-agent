@@ -86,7 +86,7 @@ workflow engine or be replaced to support an external host.
 
 ## Folio client stack
 
-**Implemented for the synthetic profile.** The [checkout client](../guides/quickstart.md#folio-workbench)
+**Implemented for local simulations.** The [checkout client](../guides/quickstart.md#folio-workbench)
 runs alongside the existing research CLI and stdio MCP service. They have
 independent entry points and the research commands have no frontend build step.
 
@@ -108,8 +108,19 @@ previews the same ledger transition used for confirmation. WebSocket messages
 invalidate stale views. REST supplies verified frames before actions resume.
 The existing journal rechecks the bounded prefix on reads and writes.
 
-P3 still needs independent service-side quote subscriptions and protection
-monitoring after validating feed access and recovery. The browser uses the
+The optional [P3 monitor](../../src/finance_research_agent/folio/monitor.py)
+starts with the service, independently of any browser. It reads a latest
+quote and overlapping paginated history from the same REST feed. Sampling
+only the latest bid would miss a dip followed by a rebound. Using one pair of
+REST endpoints preserves the existing HTTPS boundary, consistent size units
+and recovery semantics. It adds request latency and consumes a bounded request
+budget. Provider streaming would still require an authorized recovery path
+and [separate unit checks](research.md#folio-quote-evidence).
+
+One writer serializes confirmation and recovery. It fetches history outside
+the database transaction. The [monitored book](../../src/finance_research_agent/folio/monitored_book.py)
+rechecks the head and checkpoint before applying verified effects together.
+The browser uses the
 [Folio transport contract](contracts.md#folio-web-transport) and has no direct
 access to providers, database files or MCP tools. Work integration retains its
 [separate feasibility check](research.md#rq-01-work-integration).
@@ -204,7 +215,9 @@ The [Folio proof](../../src/finance_research_agent/folio/ledger.py) isolates its
 records, pure accounting transitions and SQLite journal from the existing
 research modules. Rechecking the bounded history on write makes a damaged
 prefix visible before another effect. It costs linear work in stored bytes per
-write. Reassess that strategy before processing a continuous feed. This proof
+write. The monitored book stores one current checkpoint and keeps ordinary
+quote updates out of the bounded receipt sequence. Reassess full prefix
+replay before extending the book size or instrument count. This proof
 has no service registration or dependency on the proposed `trading.v1` interface.
 
 Select a separate `TradingRepository` for the new account lifecycle. A single
