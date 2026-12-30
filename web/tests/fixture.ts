@@ -6,8 +6,9 @@ import { resolve } from 'node:path'
 
 // Each test owns a fresh private book and a real loopback service. Keep the
 // Python offline guard active, and refuse non-local page requests.
-export const test = base.extend<{ origin: string }>({
-  origin: async ({}, use, testInfo) => {
+export const test = base.extend<{ origin: string; drill: boolean }>({
+  drill: [false, { option: true }],
+  origin: async ({ drill }, use, testInfo) => {
     const probe = createServer()
     probe.listen(0, '127.0.0.1')
     await once(probe, 'listening')
@@ -25,6 +26,7 @@ export const test = base.extend<{ origin: string }>({
         String(address.port),
         '--data-dir',
         testInfo.outputPath('book'),
+        ...(drill ? ['--monitor-demo'] : []),
       ],
       {
         cwd: resolve('..'),
@@ -60,7 +62,7 @@ export const test = base.extend<{ origin: string }>({
       }
     }
   },
-  page: async ({ page, context, origin }, use) => {
+  page: async ({ page, context, origin, drill }, use) => {
     const errors: string[] = []
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url())
@@ -70,7 +72,7 @@ export const test = base.extend<{ origin: string }>({
     })
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(origin)
-    await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+    await expect(page.getByText(drill ? 'Service · Connected' : 'Connected', { exact: true })).toBeVisible()
     await use(page)
     expect(errors).toEqual([])
   },

@@ -40,7 +40,13 @@ function useFeed() {
       armTimeout()
       ws.onmessage = async (message) => {
         if (disposed || ws !== socket) return
-        const update: Update = JSON.parse(message.data)
+        let update: Update
+        try {
+          update = JSON.parse(message.data)
+        } catch {
+          ws.close()
+          return
+        }
         if (update.health !== 'OK' || !Number.isInteger(update.cursor)) {
           ws.close()
           return
@@ -53,12 +59,17 @@ function useFeed() {
           cached &&
           healthy &&
           update.cursor === cached.cursor &&
-          update.version === cached.account.version
+          update.version === cached.account.version &&
+          update.monitor?.status === cached.monitor?.status &&
+          update.monitor?.reason === cached.monitor?.reason &&
+          update.monitor?.through === cached.monitor?.through &&
+          update.quote?.submicro_ns === cached.account.last_quote?.submicro_ns
         )
           return
         // A socket notification never supplies a balance or enables orders by itself.
         const gap = cached && update.cursor > cached.cursor + 1
-        setStatus((prior) => (gap || prior === 'Stale' ? 'Stale' : 'Syncing'))
+        if (!synced || !cached || !healthy || update.cursor !== cached.cursor || update.monitor?.reason)
+          setStatus((prior) => (gap || prior === 'Stale' ? 'Stale' : 'Syncing'))
         try {
           const frame = await client.fetchQuery({ ...current, staleTime: 0 })
           if (disposed || ws !== socket || ws.readyState !== WebSocket.OPEN) return
@@ -124,7 +135,19 @@ export function useSession() {
     placeholderData: (previous) =>
       previous?.historical && cursor !== null && previous.cursor < cursor ? previous : undefined,
   })
-  const frame = cursor === null ? live.data : history.data
+  const deadline = live.data?.expiresAt
+  const [expired, setExpired] = useState<number>()
+  useEffect(() => {
+    if (deadline == null) return
+    const timer = window.setTimeout(() => setExpired(deadline), Math.max(0, deadline - performance.now()))
+    return () => window.clearTimeout(timer)
+  }, [deadline])
+  const data = live.data
+  const base: Frame | undefined =
+    data?.monitor && deadline != null && (deadline === expired || performance.now() >= deadline)
+      ? { ...data, quote_status: 'STALE', monitor: { ...data.monitor, status: 'STALE', reason: 'STALE_QUOTE' } }
+      : data
+  const frame = cursor === null ? base : history.data
   const recovery = useQuery({
     queryKey: ['receipt', pending],
     queryFn: () => api.receipt(pending!),
@@ -159,7 +182,8 @@ export function useSession() {
     return () => window.clearTimeout(timer)
   }, [cursor, frame, history.isFetching, history.isError, playing, speed, seek])
 
-  const writable = connected && !busy && !pending && cursor === null && !!frame && !frame.at_capacity
+  const writable = connected && !busy && !pending && cursor === null && !!frame && !frame.at_capacity &&
+    (!frame.monitor || frame.monitor.status === 'CURRENT')
   async function send(id: string, action: () => Promise<Receipt>) {
     if (!writable || lock.current) return
     try {
@@ -191,7 +215,7 @@ export function useSession() {
 
   return {
     frame,
-    base: live.data,
+    base,
     connected,
     connection,
     writable,

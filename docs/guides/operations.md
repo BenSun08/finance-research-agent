@@ -1,7 +1,7 @@
 # Operations and Release Evidence
 
 This document owns operational procedures for the current research profile
-and the [synthetic Folio workbench](#folio-workbench). For planned capabilities
+and the [Folio workbench](#folio-workbench). For planned capabilities
 see [tasks](../project/tasks.md). Use [quickstart](quickstart.md#product-a-stdio-server) for
 installation and process configuration and [contracts](../design/contracts.md) for behavior.
 
@@ -62,9 +62,10 @@ separate from local tests and a PR's merge checks.
 
 Use the [checkout launch commands](quickstart.md#folio-workbench). Keep a single
 service on the local machine. Use `--port` for another unprivileged port. Do
-not proxy or publish it. The web process has no provider credentials to load,
-no background quote feed and no schedule. Closing a tab leaves the process
-running. Stopping the process leaves committed receipts on disk.
+not proxy or publish it. The default P2 service loads no provider credentials
+and advances only on a manual step. The optional [quote monitor](quickstart.md#folio-quote-monitor)
+runs while the service is running. Closing a tab leaves the process running.
+Stopping the process leaves committed receipts on disk. No mode installs a schedule.
 
 - Keep the data directory private to the owner (mode `0700`, database `0600`)
   and outside the built assets. Use `--data-dir local-data/folio-second` for
@@ -80,6 +81,34 @@ running. Stopping the process leaves committed receipts on disk.
   an unverifiable journal to reinitialize it. To roll back, stop the service,
   preserve the database and use the previous checkout with its matching
   dependencies. The research CLI and stdio service require no web assets.
+
+## Folio quote recovery
+
+Launch one service per book. A healthy browser connection only confirms
+transport. Use the source status and **Verified through** time to assess
+protection. The monitor waits about one second between successful sweeps.
+Requests have a three-second deadline, a 1 MB response limit and a local
+budget of 150 calls per rolling minute per source instance. Other applications
+can consume the same account quota. This is polling with history checks,
+with no guarantee of execution latency.
+
+| Observed state | Handling |
+| --- | --- |
+| Missing credentials, authentication failure or access denied | Verify local settings, IEX access and the network route to `data.alpaca.markets`. Run the [probe](quickstart.md#check-iex-access) in regular hours. Restart after credential changes. An upstream error alone cannot establish a subscription level. |
+| Stale or disconnected | Leave the book intact. The worker retries transport failures with backoff up to 30 seconds. Authentication, access and rate-limit failures wait 60 seconds. Never substitute another feed. |
+| Recovering | Keep the same directory, rollback journal and profile on restart. Each recovery sweep checks up to two minutes in both directions, with at most 12 pages of 2,000 quotes per direction. Page exhaustion shortens the next interval down to one second. No partial or inconsistent page set advances the checkpoint. |
+| Conflicting or missing history, unsupported condition or insufficient size | Preserve the last verified checkpoint. Resolve the source problem. The service cannot prove or skip a missing stop, assume liquidity, or replace a bid with a later quote. Some gaps may remain unresolved indefinitely. |
+| Outside session | Only configured regular hours are eligible. Recovery may finish a prior regular session after the close. A fresh extended-hours quote cannot unlock tickets. Check UTC, holidays, daylight saving and early closes. |
+| Journal unavailable or full | Stop and preserve the directory. Inspect permissions, disk and verification errors. Manual actions reserve room for protection and settlement. Never reset an unresolved position by silently starting a different book. |
+
+Freeze up to 64 contiguous trading sessions within a 120-day span and
+settlement dates extending beyond the final trade date. The example is
+bounded. Coverage ends at the final configured close. Positions and pending
+cash can remain there. There is no automatic calendar extension, corporate
+action handling or migration of an existing book. Use a suitable window for
+an isolated simulation. Review licensing before keeping or copying the
+database. To return to P2, stop the monitor and launch the default service
+with its original directory. This also stops monitoring that paper book.
 
 ## Saved task prompt
 

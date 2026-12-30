@@ -10,6 +10,7 @@ paths or pytest node IDs. Select the narrowest affected test first, then cover c
 | Domain, collection, persistence | `tests/unit` `tests/adapters` `tests/application` `tests/integration` |
 | Synthetic Folio accounting and replay | `tests/folio` or `tests/folio/test_statement.py` for the six-row statement |
 | Local Folio service and browser | `tests/folio/test_local_api.py` `tests/folio/test_workbench.py`, then the [browser checks](../docs/guides/quickstart.md#folio-workbench) |
+| Folio quote access and monitoring | `tests/adapters/test_alpaca_quotes.py` `tests/folio`, then the [offline drill](../docs/guides/quickstart.md#folio-quote-monitor) |
 | Model, tools, command line | `tests/agent` `tests/cli` `tests/security` |
 | Scoring, recovery or release claims | `tests/evals` `tests/evaluation` `tests/integration/test_failure_injection.py` |
 

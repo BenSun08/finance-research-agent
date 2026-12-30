@@ -34,7 +34,7 @@ export default function App() {
     <>
       <Header frame={base} connection={connection} busy={busy} />
       <main className="shell">
-        <FrameStatus stale={connection === 'Stale'} />
+        <FrameStatus stale={connection === 'Stale'} frame={base} />
         {pending && cursor === null && (
           <div className="banner stale" role="alert">
             <CircleAlert />
@@ -65,6 +65,7 @@ export default function App() {
           <Market
             frame={frame}
             instrument={base.profile.instrument_id}
+            serviceReady={connection === 'Connected'}
             writable={writable}
             busy={busy}
             advance={session.advance}
@@ -76,7 +77,7 @@ export default function App() {
           ) : (
             <OrderTicket frame={frame} writable={writable} busy={busy} confirm={session.confirm} />
           )}
-          {frame && <Book frame={frame} />}
+          {frame && <Book frame={frame} writable={writable} />}
         </div>
       </main>
       {notice && cursor === null && !busy && (

@@ -421,6 +421,32 @@ expired reviews with 409. A storage or integrity failure blocks the affected
 view and commands. Only a verified current frame and healthy stream enable
 submission. Reconnection preserves the selected historical cutoff.
 
+### Monitored Folio profile
+
+P3 reuses the [loopback boundary](#synthetic-workbench-transport). The default
+remains the P2 manual tape. The optional drill and `folio-iex-paper-v1` use a
+[separate book](data-model.md#monitored-quote-checkpoint) and service clock.
+The IEX book starts with funding only. It requires an owner-only configuration,
+explicit storage authorization, one uppercase USD symbol, explicit economics
+and a bounded sequence of regular XNYS sessions checked against the exchange
+calendar. The settlement calendar is supplied separately.
+
+| Boundary | Enforced behavior |
+| --- | --- |
+| Source | The [adapter](../../src/finance_research_agent/adapters/alpaca_quotes.py) only makes HTTPS GET requests to `data.alpaca.markets` for `/v2/stocks/quotes/latest` and `/v2/stocks/quotes`. Require `feed=iex`, USD, exact symbol, both venues V, supported regular conditions, a valid tape, positive uncrossed prices and positive integer share sizes. Disable historical symbol remapping. |
+| Time | Use UTC, include the regular open and exclude the close. A future quote or a quote older than the configured maximum of at most five seconds cannot price a new order. Check the original reviewed quote and current quote again at commit. |
+| Recovery | Verify the inclusive prior observation and right anchor, every page, chronological order and exact feed. Deduplicate identical overlap. On restart, after an outage or expired quote, and for historical slices, compare the entire ascending series against descending history. Reject differences, conflicting timestamps or missing anchors. Start each new session at its open. A new, empty book only needs a recent history sample matching the latest quote. |
+| Protection | Scan verified bids in order before admitting manual actions. The first bid at or below the confirmed stop exits all remaining shares at that bid before adverse slippage and fee. A recovered stop uses historical event time. Insufficient size blocks the interval. No partial or substituted fills. Settle due lots before the next session's effects. |
+| Tickets | Preview and explicitly confirm with an unchanged balance version. Reconcile again before committing. An unchanged spread may use a newer valid observation with sufficient displayed size on the chosen side. A changed spread needs a fresh review. A previously committed ID still returns the saved receipt. Reserve three receipt slots for settlement and protection. |
+| Browser | `GET /api/frame` and the push-only socket include a separate `monitor` with status, reason, last successful check, coverage boundary and remaining quote life. Refresh REST state on feed changes even when the ledger version stays fixed. Only `CURRENT` permits tickets. `POST /api/advance` returns 409. A replay frame excludes current feed state and recent bids. |
+
+The service distinguishes `STALE`, `DISCONNECTED`, `RECOVERING`,
+`OUTSIDE_SESSION` and `BLOCKED`. On any such state, retain the last verified
+mark for valuation, expire pending reviews and prohibit new manual fills.
+An unresolved interval stays pending. It cannot be replaced with consolidated
+quotes, bars, trades or synthetic samples. A closed service cannot react until
+restart. The monitor has no broker, scheduled start or Work operation.
+
 ## Current implementation profile
 
 The remaining sections preserve the checked-in research/runtime/evaluation

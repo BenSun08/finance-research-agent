@@ -4,7 +4,10 @@ import argparse
 import asyncio
 import secrets
 import sqlite3
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Event
 from typing import Annotated
 
 import uvicorn
@@ -20,6 +23,7 @@ from finance_research_agent.domain.models import Identifier
 
 from .journal import MAX_RECORDS, Conflict, IntegrityFailure
 from .models import Receipt
+from .monitor import MonitoredWorkbench
 from .views import Frame
 from .workbench import Advance, Confirmation, Preview, Ticket, Unavailable, Workbench
 
@@ -32,7 +36,20 @@ def _failure(status: int, reason: str) -> JSONResponse:
 
 
 def create_app(desk: Workbench, *, assets: Path, port: int) -> FastAPI:
-    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if not isinstance(desk, MonitoredWorkbench):
+            yield
+            return
+        shutdown = Event()
+        worker = asyncio.create_task(asyncio.to_thread(desk.run, shutdown))
+        try:
+            yield
+        finally:
+            shutdown.set()
+            await worker
+
+    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
     host = f"{HOST}:{port}"
     origin = f"http://{host}"
     cookie = f"folio_{port}"
@@ -133,7 +150,9 @@ def create_app(desk: Workbench, *, assets: Path, port: int) -> FastAPI:
                 update = await run_in_threadpool(desk.update)
                 await socket.send_json(update.model_dump(mode="json"))
                 try:
-                    message = await asyncio.wait_for(socket.receive(), timeout=2)
+                    message = await asyncio.wait_for(
+                        socket.receive(), timeout=1 if update.monitor else 2
+                    )
                 except TimeoutError:
                     continue
                 if message["type"] != "websocket.disconnect":
@@ -155,19 +174,38 @@ def create_app(desk: Workbench, *, assets: Path, port: int) -> FastAPI:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--data-dir", type=Path, default=Path("local-data/folio"))
+    parser.add_argument("--data-dir", type=Path)
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--monitor-demo", action="store_true", help="Offline disconnect drill")
+    sources.add_argument("--iex-profile", type=Path, help="Private IEX simulation configuration")
     args = parser.parse_args()
+    folder = "folio-drill" if args.monitor_demo else "folio-iex" if args.iex_profile else "folio"
+    root = args.data_dir or Path("local-data") / folder
     assets = Path("web/dist").resolve()
     if not (1024 <= args.port <= 65535):
         parser.error("Use an unprivileged port between 1024 and 65535.")
     if not (assets / "index.html").is_file() or not (assets / "assets").is_dir():
         parser.error("Build the client with 'npm --prefix web run build' from the checkout root.")
-    if args.data_dir.resolve().is_relative_to(assets):
+    if root.resolve().is_relative_to(assets) or (
+        args.iex_profile and args.iex_profile.resolve().is_relative_to(assets)
+    ):
         parser.error("Keep the private journal outside the web build directory.")
+    desk: Workbench
     try:
-        desk = Workbench.open(args.data_dir)
+        if args.monitor_demo:
+            from .drill import open_drill
+
+            desk = open_drill(root)
+        elif args.iex_profile:
+            from .iex import open_iex
+
+            desk = open_iex(root, args.iex_profile)
+        else:
+            desk = Workbench.open(root)
     except STORAGE_ERRORS:
-        parser.error("Cannot verify the private synthetic journal. Check the data directory.")
+        parser.error("Cannot verify the private journal or profile. Check paths and permissions.")
+    except (ValueError, RuntimeError):
+        parser.error("Invalid IEX simulation configuration, calendar or local settings.")
     app = create_app(desk, assets=assets, port=args.port)
     uvicorn.run(
         app, host=HOST, port=args.port, proxy_headers=False, access_log=False, ws_max_size=2048

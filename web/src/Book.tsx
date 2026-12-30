@@ -20,7 +20,7 @@ export function Evidence({ frame }: { frame: Frame }) {
       : command.action.kind === 'SETTLE'
         ? 'Settlement calendar'
         : command.action.kind === 'WATCH'
-          ? 'Synthetic tape'
+          ? quote?.source === 'ALPACA_IEX' ? 'IEX · single venue' : 'Synthetic tape'
           : 'Confirmed ticket'
   return (
     <aside className="evidence surface" aria-label="Event details">
@@ -42,6 +42,12 @@ export function Evidence({ frame }: { frame: Frame }) {
       </div>
       <dl className="details">
         <Pair label="Source">{source}</Pair>
+        {quote?.sizes && (
+          <Pair label="IEX size · bid / ask">{quote.sizes.bid} / {quote.sizes.ask} shares</Pair>
+        )}
+        {action === 'STOP' && (
+          <Pair label="Recorded">{day(event.recorded_at)} · {utc(event.recorded_at)} UTC</Pair>
+        )}
         {quote && (
           <Pair label="Bid / Ask">
             {usd(quote.bid)} / {usd(quote.ask)}
@@ -95,7 +101,7 @@ export function Evidence({ frame }: { frame: Frame }) {
   )
 }
 
-function Position({ frame }: { frame: Frame }) {
+function Position({ frame, writable }: { frame: Frame; writable: boolean }) {
   const { account: a, profile } = frame
   const edit = useWorkspace((s) => s.edit)
   function sell(quantity: number) {
@@ -144,10 +150,10 @@ function Position({ frame }: { frame: Frame }) {
           {!frame.historical && (
             <td>
               <div className="position-actions">
-                <Button size="sm" variant="outline" disabled={a.shares <= 1} onClick={() => sell(1)}>
+                <Button size="sm" variant="outline" disabled={!writable || a.shares <= 1} onClick={() => sell(1)}>
                   Reduce
                 </Button>
-                <Button size="sm" variant="outline" className="close" onClick={() => sell(a.shares)}>
+                <Button size="sm" variant="outline" disabled={!writable} className="close" onClick={() => sell(a.shares)}>
                   Close
                 </Button>
               </div>
@@ -221,7 +227,7 @@ function HistoryTable({ frame, orders }: { frame: Frame; orders: boolean }) {
   )
 }
 
-export function Book({ frame }: { frame: Frame }) {
+export function Book({ frame, writable }: { frame: Frame; writable: boolean }) {
   const { panel, show } = useWorkspace()
   const tabs: Panel[] = ['Positions', 'Orders', 'Activity']
   const orders = frame.timeline.filter((point) => point.price || point.kind === 'REJECTED').length
@@ -243,7 +249,7 @@ export function Book({ frame }: { frame: Frame }) {
         </span>
       </div>
       {panel === 'Positions' ? (
-        <Position frame={frame} />
+        <Position frame={frame} writable={writable && frame.quote_status === 'CURRENT'} />
       ) : (
         <HistoryTable frame={frame} orders={panel === 'Orders'} />
       )}

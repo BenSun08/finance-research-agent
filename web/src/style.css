@@ -141,7 +141,9 @@ nav button[aria-current]::after, nav button[aria-pressed=true]::after { backgrou
 .chart-tools .advance { border-color: #353e4e; font-size: 12px; height: 30px; background: #191f29; }
 .chart-tools .advance:hover { background: var(--color-raised); }
 .advance svg.lucide, .trades svg.lucide { width: 15px; height: 15px; }
-.quote-info { gap: 20px; color: var(--color-dim); padding: 14px var(--pad) 3px; font-size: 11.5px; line-height: 1.4; }
+.quote-info { gap: 6px 20px; flex-wrap: wrap; color: var(--color-dim); padding: 14px var(--pad) 3px; font-size: 11.5px; line-height: 1.4; }
+.feed-state { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 550; }
+.feed-state svg.lucide { width: 15px; height: 15px; }
 .ohlc { gap: 11px; }
 .ohlc b { color: #bec6d4; font-weight: 500; }
 .carried { color: #efbd76; }
@@ -400,6 +402,7 @@ nav button[aria-current]::after, nav button[aria-pressed=true]::after { backgrou
   .toast { width: max-content; max-width: calc(100% - 32px); }
 }
 @media (max-width: 690px) {
+  .feed-state { font-size: 11px; gap: 4px; }
   :root { --gutter: 12px; --pad: 15px; --gap: 12px; }
   .bar { display: grid; grid-template-columns: 1fr auto; height: auto; padding-top: 11px; row-gap: 6px; }
   .brand { font-size: 22px; gap: 6px; }
@@ -454,6 +457,9 @@ nav button[aria-current]::after, nav button[aria-pressed=true]::after { backgrou
   .review-summary { font-size: 14px; }
 }
 @media (max-width: 480px) {
+  .service-label { display: none; }
+  .feed-state { line-height: 1.2; text-align: right; }
+  .feed-state svg.lucide { display: none; }
   .last-price { flex-direction: column; gap: 0; align-items: end; }
   .chart-tools { gap: 4px; }
   .chart-tools .advance { padding-inline: 8px; gap: 4px; font-size: 11px; }

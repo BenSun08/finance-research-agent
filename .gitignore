@@ -64,3 +64,4 @@ model-outputs/
 /web/test-results/
 /web/playwright-report/
 folio-synthetic-v1.sqlite3*
+folio-monitor-v1.sqlite3*

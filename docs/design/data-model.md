@@ -69,6 +69,35 @@ version for write preconditions. A historical frame contains its prefix,
 selected receipt and immediately preceding balance. The client fixes the last
 selectable event when entering replay.
 
+## Monitored quote checkpoint
+
+The optional [monitored profile](contracts.md#monitored-folio-profile) uses
+`folio-monitor-v1.sqlite3` in its own private directory. It preserves P1 and
+P2 receipt bytes. A normalized observation carries the instrument, raw bid
+and ask, feed and UTC observation time. IEX observations also carry displayed
+bid and ask sizes in shares. The `submicro_ns` remainder preserves the final
+three digits of source time for ordering, exact comparisons and pagination.
+Ledger quote sequence numbers count observations attached to actions. They
+do not assert a provider sequence or gap-free market coverage.
+
+The [checkpoint](../../src/finance_research_agent/folio/monitored_book.py)
+contains the last verified observation, the time covered through and the last
+successful check. The coverage boundary may move beyond the last observation
+when finishing a historical slice. The opening wall time anchors the offline
+drill across restarts. A digest binds these fields to the verified journal head.
+One immediate transaction compares the previous digest, appends any settlement
+and stop receipts and replaces the checkpoint. Failure rolls everything back.
+On restart, a private read-write open lets SQLite roll back any interrupted
+transaction before verification. Routine snapshots and replay use read-only
+connections. The original event time remains separate from the recording time.
+
+The current account values open shares at the verified bid. Its chart can
+also show up to 180 recent bids held in memory. Only the current checkpoint
+and the observations used by receipts survive restart. Replay derives its
+balances and marks solely from the selected receipt prefix. It cannot replay
+every intermediate quote or independently certify the provider's history.
+Keep [storage rights](research.md#folio-quote-evidence) distinct from API access.
+
 ## Target relationships
 
 ```mermaid
